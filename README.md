@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="public/assets/aistudio/WhatsApp_Image_2026-11-20_at_7.32.14_PM_ff841846.jpeg" alt="KRISHI-MITRA Logo — Smart Kisan • Samriddh Bharat" width="420" />
+</div>
+
 # 🌾 KRISHI-MITRA — Smart Agriculture & Allied Sector Monitoring System
 
 > **Smart Kisan • Samriddh Bharat** 🌱  

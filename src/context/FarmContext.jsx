@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { farmService } from '../services/farmService';
+import { translateText, useDomLocalizer } from '../utils/i18n';
 
 const FarmContext = createContext();
 
@@ -62,7 +63,25 @@ export function FarmProvider({ children }) {
   const [isLoading, setIsLoading] = useState(true);
   const [backendConnected, setBackendConnected] = useState(true);
   const [unitPreference, setUnitPreference] = useState('Bigha');
-  const [language, setLanguage] = useState('en'); // 'en' | 'bn'
+  const [language, setLanguageState] = useState(() => {
+    try {
+      const saved = localStorage.getItem('krishi_mitra_lang');
+      return saved === 'bn' || saved === 'hi' || saved === 'en' ? saved : 'en';
+    } catch {
+      return 'en';
+    }
+  }); // 'en' | 'bn' | 'hi'
+  const setLanguage = (nextLang) => {
+    setLanguageState((prev) => {
+      const resolved = typeof nextLang === 'function' ? nextLang(prev) : nextLang;
+      try {
+        localStorage.setItem('krishi_mitra_lang', resolved);
+      } catch {
+        // ignore storage errors
+      }
+      return resolved;
+    });
+  };
   const [experienceMode, setExperienceMode] = useState('farmer'); // 'farmer' | 'institutional'
   const [institutionalRole, setInstitutionalRole] = useState('fpo'); // 'fpo' | 'officer' | 'ngo'
   const [notifications, setNotifications] = useState([
@@ -186,41 +205,10 @@ export function FarmProvider({ children }) {
     setLanguage((prev) => (prev === 'en' ? 'bn' : prev === 'bn' ? 'hi' : 'en'));
   };
 
-  // Farmer-friendly agricultural glossary (Bengali & Hindi)
-  const AGRICULTURE_GLOSSARY = {
-    'Rainfall Difference from Usual': 'স্বাভাবিকের তুলনায় বৃষ্টিপাতের পার্থক্য',
-    'Estimated Moisture in the Soil': 'মাটিতে আনুমানিক আর্দ্রতা',
-    'How Green and Healthy the Crop Looks': 'ফসলের সবুজতা ও স্বাস্থ্য',
-    'Where this information comes from': 'এই তথ্যের উৎস',
-    'What it helps us understand': 'এটি আমাদের কী বুঝতে সাহায্য করে',
-    'Area covered by this data': 'এই তথ্যের আওতাধীন এলাকা',
-    'Dates covered': 'তথ্যের সময়কাল',
-    'Learn more': 'আরও জানুন',
-    'My Farm Recovery Progress': 'আমার খামার পুনরুদ্ধার অগ্রগতি',
-    'Try a Soil Test': 'মাটি পরীক্ষা করে দেখুন'
-  };
-
-  const HINDI_GLOSSARY = {
-    'Home': 'होम',
-    'My Farm': 'मेरा खेत',
-    'Weather & Alerts': 'मौसम और अलर्ट',
-    'Crop Planner': 'फसल योजना',
-    'About': 'परिचय',
-    'Settings': 'सेटिंग्स',
-    'Soil Test & Risk Check': 'मिट्टी जांच और जोखिम',
-    'My Farm Recovery Progress': 'खेत रिकवरी प्रगति',
-    'Weather & Seasonal Insights': 'मौसम और मौसमी जानकारी',
-    'Crop Planner & 12-Month Calendar': 'फसल योजना और 12-माह कैलेंडर'
-  };
+  useDomLocalizer(language);
 
   const t = (enText, bnText, hiText) => {
-    if (language === 'bn') {
-      return bnText || AGRICULTURE_GLOSSARY[enText] || enText;
-    }
-    if (language === 'hi') {
-      return hiText || HINDI_GLOSSARY[enText] || enText;
-    }
-    return enText;
+    return translateText(enText, language, bnText, hiText);
   };
 
   const dismissNotification = (id) => {

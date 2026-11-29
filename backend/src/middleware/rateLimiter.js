@@ -4,7 +4,7 @@ import { errorResponse } from '../utils/response.js';
 
 export const globalRateLimiter = rateLimit({
   windowMs: config.rateLimit.windowMs,
-  max: config.rateLimit.max,
+  max: Math.max(config.rateLimit.max || 100, 1000),
   standardHeaders: true, // Return standard RateLimit headers in response
   legacyHeaders: false, // Disable X-RateLimit-* headers
   handler: (req, res) => {
