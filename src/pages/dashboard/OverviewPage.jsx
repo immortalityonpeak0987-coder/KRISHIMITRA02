@@ -8,7 +8,6 @@ import { soilService } from '../../services/soilService';
 import DataSourceCard from '../../components/common/DataSourceCard';
 import DemoBadge from '../../components/common/DemoBadge';
 import FarmMap from '../../components/map/FarmMap';
-import SmartAdvisoryCard from '../../components/ai/SmartAdvisoryCard';
 import {
   CloudSun,
   Droplets,
@@ -120,23 +119,6 @@ export default function OverviewPage() {
           </Link>
         </div>
       </div>
-
-      <SmartAdvisoryCard
-        pageType="overview"
-        weatherSummary={{
-          tempC: snapshot?.temperatureCelsius,
-          rainfall30d: snapshot?.rainfallLast30DaysMm,
-          humidity: snapshot?.humidityPercent
-        }}
-        soilSummary={{
-          ph: soilData?.latestLabTest?.ph,
-          ec: soilData?.latestLabTest?.ecDsM
-        }}
-        satelliteSummary={{
-          ndvi: satelliteData?.currentIndices?.ndvi,
-          moisture: satelliteData?.currentIndices?.soilMoistureStatus
-        }}
-      />
 
       {/* 4 PRIMARY CARDS */}
       <div className="grid grid-cols-4 gap-4" style={{ marginBottom: '1.5rem' }}>

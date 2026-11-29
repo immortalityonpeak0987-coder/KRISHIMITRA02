@@ -4,7 +4,6 @@ import { recoveryService } from '../../services/recoveryService';
 import { satelliteService } from '../../services/satelliteService';
 import { soilService } from '../../services/soilService';
 import DataSourceCard from '../../components/common/DataSourceCard';
-import ActionPlanCard from '../../components/ai/ActionPlanCard';
 import {
   Clock,
   Camera,
@@ -243,15 +242,6 @@ export default function RecoveryPage() {
           <span className="badge badge-success">{timelineData.currentStatus}</span>
         </div>
       </div>
-
-      <ActionPlanCard
-        planType="recovery"
-        scenarioParams={{
-          currentStatus: timelineData.currentStatus,
-          completedTasks,
-          pendingTasks
-        }}
-      />
 
       {/* 4 SUMMARY CARDS */}
       <div className="grid grid-cols-4 gap-4" style={{ marginBottom: '1.5rem' }}>

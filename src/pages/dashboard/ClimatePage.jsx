@@ -3,7 +3,6 @@ import { useFarm } from '../../context/FarmContext';
 import { climateService } from '../../services/climateService';
 import DataSourceCard from '../../components/common/DataSourceCard';
 import DemoBadge from '../../components/common/DemoBadge';
-import SmartAdvisoryCard from '../../components/ai/SmartAdvisoryCard';
 import {
   LineChart,
   Line,
@@ -142,15 +141,6 @@ export default function ClimatePage() {
           })}
         </div>
       </div>
-
-      <SmartAdvisoryCard
-        pageType="climate"
-        weatherSummary={{
-          tempC: `${seasonalMetrics.avgTemp}°C`,
-          rainfall30d: `${seasonalMetrics.totalRain} mm`,
-          humidity: `${seasonalMetrics.avgHumidity}%`
-        }}
-      />
 
       {/* 4 SEASONAL SUMMARY METRICS */}
       <div className="grid grid-cols-4 gap-4" style={{ marginBottom: '1.5rem' }}>

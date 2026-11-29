@@ -3,7 +3,6 @@ import { Outlet, Link } from 'react-router-dom';
 import Navbar from '../components/common/Navbar';
 import Sidebar from '../components/common/Sidebar';
 import Breadcrumbs from '../components/common/Breadcrumbs';
-import KisanSahayakDrawer from '../components/ai/KisanSahayakDrawer';
 import { useFarm } from '../context/FarmContext';
 import { MapPin, Sprout } from 'lucide-react';
 
@@ -126,7 +125,6 @@ export default function DashboardLayout() {
           </div>
         </main>
       </div>
-      <KisanSahayakDrawer />
     </div>
   );
 }

@@ -206,9 +206,9 @@ export default function SettingsPage() {
 
           <p style={{ fontSize: '0.84rem', color: 'var(--color-text-muted)', marginBottom: '1rem' }}>
             {t(
-              'Switch between English, Bengali, and Hindi for interface labels and Kisan Sahayak Smart AI advisories.',
+              'Switch between English, Bengali, and Hindi for interface labels and agronomic guidance.',
               'যেকোনো সময় ইংরেজি, বাংলা ও হিন্দির মধ্যে বদল করুন।',
-              'इंटरफ़ेस और किसान सहायक स्मार्ट सलाह के लिए अंग्रेजी, बंगाली और हिंदी के बीच स्विच करें।'
+              'इंटरफ़ेस और कृषि मार्गदर्शन के लिए अंग्रेजी, बंगाली और हिंदी के बीच स्विच करें।'
             )}
           </p>
 
@@ -257,7 +257,7 @@ export default function SettingsPage() {
                 {language === 'bn' && <span className="badge badge-success">সক্রিয়</span>}
               </div>
               <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
-                {t('Bengali navigation and Kisan Sahayak advisories for West Bengal farmers.', 'বাংলা নেভিগেশন ও শিরোনাম পশ্চিমবঙ্গের কৃষকদের জন্য।', 'पश्चिम बंगाल के किसानों के लिए बंगाली भाषा।')}
+                {t('Bengali navigation and headings for West Bengal farmers.', 'বাংলা নেভিগেশন ও শিরোনাম পশ্চিমবঙ্গের কৃষকদের জন্য।', 'पश्चिम बंगाल के किसानों के लिए बंगाली भाषा।')}
               </span>
             </button>
 
@@ -278,7 +278,7 @@ export default function SettingsPage() {
                 {language === 'hi' && <span className="badge badge-success">सक्रिय</span>}
               </div>
               <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
-                {t('Hindi Smart AI farm advisories and Kisan Sahayak guidance.', 'হিন্দিতে স্মার্ট এআই কৃষি পরামর্শ ও কিষাণ সহায়ক।', 'हिंदी में स्मार्ट एआई कृषि सलाह और किसान सहायक मार्गदर्शन।')}
+                {t('Hindi farm interface and agricultural guidance.', 'হিন্দিতে কৃষি ইন্টারফেস ও নির্দেশিকা।', 'हिंदी में कृषि इंटरफ़ेस और मार्गदर्शन।')}
               </span>
             </button>
           </div>

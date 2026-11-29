@@ -3,22 +3,17 @@ import { useFarm } from '../../context/FarmContext';
 import { riskService } from '../../services/riskService';
 import { soilService } from '../../services/soilService';
 import { recoveryService } from '../../services/recoveryService';
-import { aiService, buildFarmContextPayload } from '../../services/aiService';
 import DataSourceCard from '../../components/common/DataSourceCard';
-import PhotoDiagnosisCard from '../../components/ai/PhotoDiagnosisCard';
 import {
   AlertTriangle,
   Camera,
   Upload,
-  X,
   CheckCircle2,
-  FlaskConical,
-  Sparkles,
-  RefreshCw
+  FlaskConical
 } from 'lucide-react';
 
 export default function RiskPage() {
-  const { activeFarm, language, t } = useFarm();
+  const { activeFarm, t } = useFarm();
   const [riskData, setRiskData] = useState(null);
   const [soilData, setSoilData] = useState(null);
   const [photoPreview, setPhotoPreview] = useState(null);
@@ -42,8 +37,6 @@ export default function RiskPage() {
   const [labSubmitted, setLabSubmitted] = useState(false);
   const [labError, setLabError] = useState('');
   const [simExplanation, setSimExplanation] = useState(null);
-  const [smartSoilReport, setSmartSoilReport] = useState(null);
-  const [smartSoilLoading, setSmartSoilLoading] = useState(false);
 
   const loadRiskAndSoil = async (farm) => {
     if (!farm) return;
@@ -176,7 +169,6 @@ export default function RiskPage() {
     setLabError('');
     const breakdown = buildPlainLanguageSoilBreakdown(labForm);
     setSimExplanation(breakdown);
-    setSmartSoilLoading(true);
 
     try {
       await soilService.submitLabTest(activeFarm.id, {
@@ -193,26 +185,8 @@ export default function RiskPage() {
       await loadRiskAndSoil(activeFarm);
       setLabSubmitted(true);
       setTimeout(() => setLabSubmitted(false), 4500);
-
-      const farmContext = buildFarmContextPayload(activeFarm, {
-        soil: { ph: phNum, ec: `${ecNum} dS/m` }
-      });
-      const aiReport = await aiService.analyzeSimulation({
-        farmContext,
-        simulationType: 'Soil pH, Salinity (EC) & Nitrogen Lab Simulation',
-        simulationInputs: {
-          soilPh: phNum,
-          salinityEcDsM: ecNum,
-          nitrogenKgHa: labForm.nitrogenKgHa || 'Not entered (using regional baseline)',
-          entryMode: soilEntryMode
-        },
-        language: language || 'en'
-      });
-      setSmartSoilReport(aiReport);
     } catch (err) {
       setLabError(err.message || 'Failed to evaluate soil test.');
-    } finally {
-      setSmartSoilLoading(false);
     }
   };
 
@@ -237,7 +211,7 @@ export default function RiskPage() {
           {t('Soil Test & Risk Check', 'মাটি পরীক্ষা ও ঝুঁকি যাচাই')}
         </h1>
         <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem', margin: 0 }}>
-          {t('Check waterlogging, heat, and soil salinity risks, and try soil test numbers to see what they mean for your next crop.', 'জলমগ্নতা, তাপ এবং মাটির লবণাক্ততার ঝুঁকি যাচাই করুন, এবং মাটি পরীক্ষার সংখ্যাগুলো চেষ্টা করে দেখুন যেন আপনার পরবর্তী ফসলের জন্য এেগুলোর অর্থ বুঝতে পারেন।')}
+          {t('Check waterlogging, heat, and soil salinity risks, and try soil test numbers to see what they mean for your next crop.', 'জলমগ্নতা, তাপ এবং মাটির লবণাক্ততার ঝুঁকি যাচাই করুন, এবং মাটি পরীক্ষার সংখ্যাগুলো চেষ্টা করে দেখুন যেন আপনার পরবর্তী ফসলের জন্য এগুলোর অর্থ বুঝতে পারেন।')}
         </p>
       </div>
 
@@ -256,8 +230,6 @@ export default function RiskPage() {
           </p>
         </div>
       </div>
-
-      <PhotoDiagnosisCard soilSummary={{ ph: phValue, ec: `${ecValue} dS/m` }} />
 
       {/* RISK FACTORS */}
       <div className="grid grid-cols-2 gap-6" style={{ marginBottom: '1.5rem' }}>
@@ -500,12 +472,10 @@ export default function RiskPage() {
             </div>
             {labError && <span className="form-error">{labError}</span>}
             <div className="flex items-center gap-2" style={{ marginTop: '0.5rem', flexWrap: 'wrap' }}>
-              <button type="submit" disabled={smartSoilLoading} className="btn btn-primary">
-                {smartSoilLoading ? <RefreshCw size={15} /> : <Sparkles size={15} />}
+              <button type="submit" className="btn btn-primary">
+                <CheckCircle2 size={15} />
                 <span>
-                  {smartSoilLoading
-                    ? t('Analyzing Soil...', 'বিশ্লেষণ চলছে...', 'विश्लेषण कर रहा है...')
-                    : t('Evaluate & Generate Smart Report', 'মাটি পরীক্ষা ও স্মার্ট রিপোর্ট', 'मिट्टी जांचें और स्मार्ट रिपोर्ट पाएं')}
+                  {t('Evaluate Soil Test', 'মাটি পরীক্ষা মূল্যায়ন করুন', 'मिट्टी परीक्षण जांचें')}
                 </span>
               </button>
               <button
@@ -514,7 +484,6 @@ export default function RiskPage() {
                 onClick={() => {
                   setLabForm((prev) => ({ ...prev, ph: '', ec: '', nitrogenKgHa: '' }));
                   setSimExplanation(null);
-                  setSmartSoilReport(null);
                   setLabError('');
                 }}
               >
@@ -525,16 +494,16 @@ export default function RiskPage() {
         </div>
       </div>
 
-      {/* Explanation & Smart Location Report */}
+      {/* Explanation Card */}
       {simExplanation && (
         <div className="card" style={{ marginBottom: '1.5rem' }}>
           <div className="card-header">
             <h3 className="card-title">
-              <Sparkles size={18} style={{ color: 'var(--color-primary)' }} />
-              <span>{t('What These Numbers Mean & Smart Location Report', 'এই সংখ্যাগুলোর অর্থ ও স্মার্ট অবস্থান রিপোর্ট', 'इन नंबरों का अर्थ और स्मार्ट स्थान रिपोर्ट')}</span>
+              <FlaskConical size={18} style={{ color: 'var(--color-primary)' }} />
+              <span>{t('What These Soil Numbers Mean', 'এই মাটি পরীক্ষার সংখ্যাগুলোর অর্থ', 'इन मिट्टी परीक्षण नंबरों का अर्थ')}</span>
             </h3>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: smartSoilReport ? '1.15rem' : 0 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
             <div>
               <strong style={{ color: 'var(--color-primary)' }}>{t('pH:', 'pH:')} </strong>
               <span style={{ color: 'var(--color-text)' }}>{simExplanation.phMeaning}</span>
@@ -552,40 +521,6 @@ export default function RiskPage() {
               <span style={{ color: 'var(--color-text)' }}>{simExplanation.pkMeaning}</span>
             </div>
           </div>
-
-          {smartSoilReport && (
-            <div
-              style={{
-                padding: '1.1rem',
-                background: 'var(--color-success-bg)',
-                borderRadius: 'var(--radius-md)',
-                border: '1px solid rgba(46, 125, 50, 0.35)',
-                fontSize: '0.86rem',
-                color: 'var(--color-text)'
-              }}
-            >
-              <div className="flex items-center justify-between" style={{ marginBottom: '0.45rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <strong style={{ color: 'var(--color-primary)', fontSize: '0.96rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <Sparkles size={16} />
-                  <span>{smartSoilReport.reportTitle}</span>
-                </strong>
-                <span className="badge badge-success">Risk: {smartSoilReport.riskLevel}</span>
-              </div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)', marginBottom: '0.45rem' }}>
-                {smartSoilReport.locationContext}
-              </div>
-              <p style={{ lineHeight: 1.6, marginBottom: '0.65rem' }}>
-                {smartSoilReport.impactSummary}
-              </p>
-              {Array.isArray(smartSoilReport.recommendations) && smartSoilReport.recommendations.length > 0 && (
-                <ul style={{ margin: 0, paddingLeft: '1.2rem', lineHeight: 1.6 }}>
-                  {smartSoilReport.recommendations.map((rec, idx) => (
-                    <li key={idx}>{rec}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
         </div>
       )}
 

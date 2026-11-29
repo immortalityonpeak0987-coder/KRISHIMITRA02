@@ -18,7 +18,6 @@ import riskRoutes from './routes/risk.routes.js';
 import cropRoutes from './routes/crop.routes.js';
 import reportRoutes from './routes/report.routes.js';
 import farmRoutes from './routes/farm.routes.js';
-import aiRoutes from './routes/ai.routes.js';
 import { successResponse } from './utils/response.js';
 
 export function createApp() {
@@ -112,11 +111,7 @@ export function createApp() {
   app.use('/api/reports', reportRoutes);
   app.use('/api/v1/reports', reportRoutes);
 
-  // 18. Kisan Sahayak Smart Advisory, Photo Diagnosis, Plan & Simulation Endpoints
-  app.use('/api/ai', aiRoutes);
-  app.use('/api/v1/ai', aiRoutes);
-
-  // 19. 404 Not Found Handler for Unmapped Routes
+  // 18. 404 Not Found Handler for Unmapped Routes
   app.use(notFoundHandler);
 
   // 13. Centralized Error Handler (No stack leaks in production)
