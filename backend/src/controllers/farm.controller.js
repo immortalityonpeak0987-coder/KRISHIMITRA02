@@ -38,6 +38,7 @@ export async function getAllFarms(req, res, next) {
       data: farms,
       meta: {
         dataState: isDbConnected ? 'LIVE' : 'DEMO',
+        ephemeralStorage: localFarmStore.isEphemeralStorage(),
         count: farms.length
       }
     });
@@ -179,7 +180,10 @@ export async function createFarm(req, res, next) {
     return successResponse(res, {
       statusCode: 201,
       message: 'Farm registered successfully.',
-      data: normalized
+      data: normalized,
+      meta: {
+        ephemeralStorage: localFarmStore.isEphemeralStorage()
+      }
     });
   } catch (err) {
     next(err);
@@ -210,7 +214,10 @@ export async function updateFarm(req, res, next) {
     return successResponse(res, {
       statusCode: 200,
       message: 'Farm updated successfully.',
-      data: updated
+      data: updated,
+      meta: {
+        ephemeralStorage: localFarmStore.isEphemeralStorage()
+      }
     });
   } catch (err) {
     next(err);

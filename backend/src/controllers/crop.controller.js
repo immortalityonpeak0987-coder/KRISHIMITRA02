@@ -53,13 +53,51 @@ export function getRotationRecommendations(req, res, next) {
 export function simulateClimateScenario(req, res, next) {
   try {
     const { farmId } = req.params;
-    const { tempOffsetCelsius, rainfallOffsetPercent, sowingDelayDays } = req.body || {};
+    const {
+      tempOffsetCelsius = 0,
+      rainfallOffsetPercent = 0,
+      sowingDelayDays = 0,
+      irrigationChangePercent = 0,
+      fertilizerScenario = 'balanced',
+      soilCondition = 'baseline',
+      targetCrop = ''
+    } = req.body || {};
+
+    const delay = Number(sowingDelayDays);
+    const temp = Number(tempOffsetCelsius);
+    const rain = Number(rainfallOffsetPercent);
+    const irrig = Number(irrigationChangePercent);
+
+    if (
+      Number.isNaN(delay) ||
+      Number.isNaN(temp) ||
+      Number.isNaN(rain) ||
+      Number.isNaN(irrig) ||
+      delay < 0 ||
+      delay > 60 ||
+      temp < -5 ||
+      temp > 8 ||
+      rain < -80 ||
+      rain > 150 ||
+      irrig < -50 ||
+      irrig > 100
+    ) {
+      return errorResponse(res, {
+        statusCode: 400,
+        message: 'Simulation parameters out of valid agronomic bounds (Delay: 0–60d, Temp: -5°C to +8°C, Rain: -80% to +150%, Irrigation: -50% to +100%).',
+        errorCode: 'VALIDATION_ERROR'
+      });
+    }
 
     const result = CropIntelligenceService.simulateScenario({
       farmId,
-      tempOffsetCelsius,
-      rainfallOffsetPercent,
-      sowingDelayDays
+      tempOffsetCelsius: temp,
+      rainfallOffsetPercent: rain,
+      sowingDelayDays: delay,
+      irrigationChangePercent: irrig,
+      fertilizerScenario,
+      soilCondition,
+      targetCrop
     });
 
     return successResponse(res, {

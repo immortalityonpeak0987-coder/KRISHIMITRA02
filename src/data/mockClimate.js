@@ -14,6 +14,7 @@ export const MOCK_CLIMATE_BY_FARM = {
       relativeHumidity: 68, // %
       rainfallMonthlyToDate: 14.2, // mm
       solarRadiation: 18.4, // MJ/m^2/day
+      windSpeed: 2.6, // m/s (WS2M)
       soilMoistureEstimate: 0.28, // m^3/m^3 (SMAP Regional surface)
       observationDate: '2026-11-14',
       status: 'DEMO DATA (Open Weather Format)'
@@ -48,6 +49,7 @@ export const MOCK_CLIMATE_BY_FARM = {
       relativeHumidity: 71,
       rainfallMonthlyToDate: 16.0,
       solarRadiation: 17.8,
+      windSpeed: 2.9,
       soilMoistureEstimate: 0.31,
       observationDate: '2026-11-14',
       status: 'DEMO DATA (Open Weather Format)'
@@ -82,6 +84,7 @@ export const MOCK_CLIMATE_BY_FARM = {
       relativeHumidity: 79,
       rainfallMonthlyToDate: 28.4,
       solarRadiation: 17.2,
+      windSpeed: 4.1,
       soilMoistureEstimate: 0.38,
       observationDate: '2026-11-14',
       status: 'DEMO DATA (Open Weather Format)'

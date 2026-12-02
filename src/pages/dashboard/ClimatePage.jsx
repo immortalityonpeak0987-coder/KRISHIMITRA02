@@ -54,21 +54,23 @@ export default function ClimatePage() {
 
   const seasonalMetrics = useMemo(() => {
     if (!filteredTrends.length) {
-      return { totalRain: 0, normalRain: 0, avgTemp: 0, maxPeak: 0, avgHumidity: 0 };
+      return { totalRain: 0, normalRain: 0, avgTemp: 0, maxPeak: 0, minLow: 0, avgHumidity: 0 };
     }
     const totalRain = filteredTrends.reduce((acc, m) => acc + (Number(m.rainfall) || 0), 0);
     const normalRain = filteredTrends.reduce((acc, m) => acc + (Number(m.rainfallNormal) || 0), 0);
     const avgTemp =
       filteredTrends.reduce((acc, m) => acc + (Number(m.tempMean) || 0), 0) / filteredTrends.length;
     const maxPeak = Math.max(...filteredTrends.map((m) => Number(m.tempMax) || 0));
+    const minLow = Math.min(...filteredTrends.map((m) => Number(m.tempMin) || 99));
     const avgHumidity =
-      filteredTrends.reduce((acc, m) => acc + (Number(m.humidity) || 68), 0) / filteredTrends.length;
+      filteredTrends.reduce((acc, m) => acc + (Number(m.rh ?? m.humidity) || 0), 0) / filteredTrends.length;
 
     return {
       totalRain: Math.round(totalRain),
       normalRain: Math.round(normalRain),
       avgTemp: avgTemp.toFixed(1),
       maxPeak: maxPeak.toFixed(1),
+      minLow: minLow === 99 ? '0.0' : minLow.toFixed(1),
       avgHumidity: Math.round(avgHumidity)
     };
   }, [filteredTrends]);
@@ -82,28 +84,39 @@ export default function ClimatePage() {
   }
 
   const { data, metadata } = climateState;
+  const snapshot = data?.currentSnapshot || {};
   const isLive = metadata?.dataState === 'LIVE';
+  const dataStateLabel = metadata?.dataOriginLabel
+    ? metadata.dataOriginLabel
+    : isLive
+    ? 'LIVE DATA'
+    : 'SAMPLE DATA';
 
   return (
     <div>
       {/* Header & Season Filter Bar */}
       <div
         className="flex items-center justify-between"
-        style={{ marginBottom: '1.35rem', flexWrap: 'wrap', gap: '1rem' }}
+        style={{ marginBottom: '1.15rem', flexWrap: 'wrap', gap: '1rem' }}
       >
         <div>
-          <div className="flex items-center gap-2" style={{ marginBottom: '0.25rem' }}>
+          <div className="flex items-center gap-2" style={{ marginBottom: '0.25rem', flexWrap: 'wrap' }}>
             <h1 style={{ fontSize: '1.85rem', color: 'var(--color-text)', margin: 0 }}>
               {t('Weather & Seasonal Insights', 'আবহাওয়া ও মৌসুমীয় অন্তর্দৃষ্টি')}
             </h1>
             <DemoBadge
-              label={isLive ? 'LIVE DATA' : 'SAMPLE DATA'}
+              label={dataStateLabel}
               isLive={isLive}
             />
           </div>
           <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem', margin: 0 }}>
             {t('Monthly weather patterns for ', 'মাসিক আবহাওয়ার ধরণ — ')}
             <strong style={{ color: 'var(--color-primary)' }}>{activeFarm.district}</strong>
+            {snapshot.observationDate ? (
+              <span style={{ marginLeft: '0.6rem', fontSize: '0.8rem', fontFamily: 'var(--font-mono)' }}>
+                • {t('Observation Date:', 'পর্যবেক্ষণের তারিখ:', 'अवलोकन तिथि:')} {snapshot.observationDate}
+              </span>
+            ) : null}
           </p>
         </div>
 
@@ -139,6 +152,93 @@ export default function ClimatePage() {
               </button>
             );
           })}
+        </div>
+      </div>
+
+      {/* CURRENT OBSERVATION SNAPSHOT STRIP (All 8 Supported Parameters) */}
+      <div
+        className="card"
+        style={{
+          padding: '0.9rem 1.15rem',
+          marginBottom: '1.25rem',
+          background: 'var(--color-surface)',
+          border: '1px solid var(--color-border)'
+        }}
+      >
+        <div
+          className="flex items-center justify-between"
+          style={{
+            marginBottom: '0.65rem',
+            paddingBottom: '0.45rem',
+            borderBottom: '1px solid var(--color-border)',
+            flexWrap: 'wrap',
+            gap: '0.5rem'
+          }}
+        >
+          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-primary)' }}>
+            {t('Current Meteorological Observation Snapshot', 'বর্তমান আবহাওয়া পর্যবেক্ষণ চিত্র', 'वर्तमान मौसम अवलोकन स्नैपशॉट')}
+          </span>
+          <span style={{ fontSize: '0.74rem', fontFamily: 'var(--font-mono)', color: 'var(--color-text-muted)' }}>
+            {snapshot.status || dataStateLabel} • {t('Obs Date:', 'তারিখ:', 'तिथि:')} {snapshot.observationDate || '--'}
+          </span>
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+            gap: '0.75rem',
+            fontSize: '0.8rem'
+          }}
+        >
+          <div>
+            <span style={{ color: 'var(--color-text-muted)', fontSize: '0.72rem', display: 'block' }}>
+              {t('Current Temp (T2M)', 'বর্তমান তাপমাত্রা', 'वर्तमान तापमान')}
+            </span>
+            <strong style={{ fontSize: '1.1rem', color: 'var(--color-text)' }}>
+              {snapshot.temperature ?? '--'}°C
+            </strong>
+          </div>
+          <div>
+            <span style={{ color: 'var(--color-text-muted)', fontSize: '0.72rem', display: 'block' }}>
+              {t('Max / Min Temp', 'সর্বোচ্চ / সর্বনিম্ন তাপমাত্রা', 'अधिकतम / न्यूनतम तापमान')}
+            </span>
+            <strong style={{ fontSize: '1.05rem', color: 'var(--color-text)' }}>
+              {snapshot.maxTemperature ?? '--'}°C / {snapshot.minTemperature ?? '--'}°C
+            </strong>
+          </div>
+          <div>
+            <span style={{ color: 'var(--color-text-muted)', fontSize: '0.72rem', display: 'block' }}>
+              {t('Relative Humidity (RH2M)', 'আপেক্ষিক আর্দ্রতা', 'सापेक्ष आर्द्रता')}
+            </span>
+            <strong style={{ fontSize: '1.1rem', color: 'var(--color-primary)' }}>
+              {snapshot.relativeHumidity ?? '--'}%
+            </strong>
+          </div>
+          <div>
+            <span style={{ color: 'var(--color-text-muted)', fontSize: '0.72rem', display: 'block' }}>
+              {t('Rainfall (Month-to-Date)', 'মাসিক বৃষ্টিপাত', 'मासिक वर्षा')}
+            </span>
+            <strong style={{ fontSize: '1.1rem', color: 'var(--color-primary)' }}>
+              {snapshot.rainfallMonthlyToDate ?? '--'} mm
+            </strong>
+          </div>
+          <div>
+            <span style={{ color: 'var(--color-text-muted)', fontSize: '0.72rem', display: 'block' }}>
+              {t('Wind Speed (WS2M)', 'বাতাসের গতিবেগ', 'हवा की गति')}
+            </span>
+            <strong style={{ fontSize: '1.1rem', color: 'var(--color-text)' }}>
+              {snapshot.windSpeed ?? '--'} m/s
+            </strong>
+          </div>
+          <div>
+            <span style={{ color: 'var(--color-text-muted)', fontSize: '0.72rem', display: 'block' }}>
+              {t('Solar Radiation', 'সৌর রশ্মি', 'सौर विकिरण')}
+            </span>
+            <strong style={{ fontSize: '1.1rem', color: '#B07525' }}>
+              {snapshot.solarRadiation ?? '--'} MJ/m²/d
+            </strong>
+          </div>
         </div>
       </div>
 
@@ -178,7 +278,7 @@ export default function ClimatePage() {
             {seasonalMetrics.avgTemp}°C
           </div>
           <div style={{ fontSize: '0.74rem', color: '#F97316', marginTop: '0.25rem' }}>
-            Peak: {seasonalMetrics.maxPeak}°C
+            Peak: {seasonalMetrics.maxPeak}°C • Low: {seasonalMetrics.minLow}°C
           </div>
         </div>
 
@@ -203,7 +303,7 @@ export default function ClimatePage() {
 
         <div className="card" style={{ padding: '1.1rem' }}>
           <div style={{ fontSize: '0.76rem', color: 'var(--color-text-muted)', marginBottom: '0.3rem' }}>
-            {t('Solar Radiation', 'সৌর রশ্মি')}
+            {t('Solar & Wind Flux', 'সৌর রশ্মি ও বাতাস', 'सौर विकिरण और हवा')}
           </div>
           <div
             style={{
@@ -213,10 +313,10 @@ export default function ClimatePage() {
               fontVariantNumeric: 'tabular-nums'
             }}
           >
-            {data?.currentSnapshot?.solarRadiation ?? 18.4} MJ/m²/d
+            {snapshot.solarRadiation ?? '--'} MJ/m²/d
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--color-text-muted)', marginTop: '0.25rem' }}>
-            {t('Sunlight for crops', 'ফলের জন্য সূর্যালোক')}
+            {t('Wind Speed:', 'বাতাসের গতি:', 'हवा की गति:')} {snapshot.windSpeed ?? '--'} m/s
           </div>
         </div>
       </div>
@@ -405,13 +505,16 @@ export default function ClimatePage() {
 
       {/* Provenance */}
       <DataSourceCard
-        sourceName="Open Weather & Climate Sources"
-        product="Agroclimatology Data"
-        resolution="Regional Grid (~50 km)"
-        observationDate="Multi-Year Baseline + Current Season"
+        sourceName={metadata?.source || 'Open Weather & Climate Sources'}
+        product="MERRA-2 Agroclimatology Data (T2M, RH2M, PRECTOTCORR, WS2M, ALLSKY_SFC_SW_DWN)"
+        resolution={metadata?.spatialResolution || 'Regional Grid (~50 km)'}
+        observationDate={snapshot.observationDate || 'Multi-Year Baseline + Current Season'}
         coverage={activeFarm.district}
-        dataState={isLive ? 'LIVE DATA' : 'SAMPLE DATA'}
-        caveat="Gridded weather data reflects regional patterns and may not capture local micro-climates on a single plot."
+        dataState={dataStateLabel}
+        caveat={
+          metadata?.caveat ||
+          'Gridded weather data reflects regional patterns and may not capture local micro-climates on a single plot.'
+        }
       />
     </div>
   );

@@ -43,6 +43,7 @@ export default function Navbar({ onToggleSidebar }) {
   const isDashboardView = location.pathname.startsWith('/app');
 
   return (
+    <>
     <header
       className="no-print"
       style={{
@@ -52,9 +53,12 @@ export default function Navbar({ onToggleSidebar }) {
         WebkitBackdropFilter: 'blur(12px)',
         color: 'var(--color-text)',
         borderBottom: '1px solid var(--color-border)',
-        position: 'sticky',
+        position: 'fixed',
         top: 0,
-        zIndex: 100,
+        left: 0,
+        right: 0,
+        width: '100%',
+        zIndex: 1100,
         boxShadow: 'var(--shadow-sm)',
       }}
     >
@@ -516,5 +520,11 @@ export default function Navbar({ onToggleSidebar }) {
         </div>
       </div>
     </header>
+    <div
+      className="no-print"
+      aria-hidden="true"
+      style={{ height: 'var(--navbar-height)', flexShrink: 0, width: '100%' }}
+    />
+    </>
   );
 }

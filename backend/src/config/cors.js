@@ -2,21 +2,23 @@ import cors from 'cors';
 import { config } from './env.js';
 
 export function configureCors() {
-  const allowedOrigins = config.frontendUrls;
+  const envOrigins = [
+    ...(config.frontendUrls || []),
+    process.env.FRONTEND_URL,
+    process.env.APP_URL,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : null
+  ]
+    .filter(Boolean)
+    .map(u => String(u).replace(/\/$/, ''));
 
   return cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (e.g. mobile apps, curl, server-to-server health checks)
       if (!origin) return callback(null, true);
 
-      // Check if origin matches allowed origins or is a deployment domain on Vercel/Render/Cloud Run
-      const isAllowed = allowedOrigins.some(allowed => {
-        if (allowed === origin) return true;
-        if (allowed.replace(/\/$/, '') === origin.replace(/\/$/, '')) return true;
-        return false;
-      }) || /\.(vercel\.app|onrender\.com|run\.app)$/i.test(origin) ||
-         (process.env.VERCEL_URL && origin.includes(process.env.VERCEL_URL)) ||
-         (process.env.APP_URL && origin.replace(/\/$/, '') === process.env.APP_URL.replace(/\/$/, ''));
+      const normalizedOrigin = origin.replace(/\/$/, '');
+      const isAllowed = envOrigins.includes(normalizedOrigin);
 
       if (isAllowed || !config.isProduction) {
         callback(null, true);

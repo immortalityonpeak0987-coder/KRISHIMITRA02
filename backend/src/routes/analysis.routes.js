@@ -6,11 +6,13 @@ import {
   getClimateByFarmId,
   getSatelliteByFarmId,
   getSoilByFarmId,
-  getRecoveryTimeline
+  getRecoveryTimeline,
+  geocodeLocationProxy
 } from '../controllers/analysis.controller.js';
 
 const router = Router();
 
+router.get('/geocode', geocodeLocationProxy);
 router.get('/:farmId/climate', getClimateByFarmId);
 router.get('/:farmId/satellite', getSatelliteByFarmId);
 router.get('/:farmId/soil', getSoilByFarmId);

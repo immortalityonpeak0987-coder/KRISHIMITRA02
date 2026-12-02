@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { useFarm } from '../../context/FarmContext';
 import { useTheme } from '../../context/ThemeContext';
 import {
@@ -110,14 +110,9 @@ export default function Sidebar({ isOpen, onClose }) {
     t,
     activeFarm,
     language,
-    toggleLanguage,
-    experienceMode,
-    setExperienceMode,
+    toggleLanguage
   } = useFarm();
   const { theme, toggleTheme } = useTheme();
-  const navigate = useNavigate();
-
-  const isFarmer = experienceMode === 'farmer';
 
   return (
     <>
@@ -176,7 +171,7 @@ export default function Sidebar({ isOpen, onClose }) {
                   letterSpacing: '0.06em'
                 }}
               >
-                {isFarmer ? t('FARMER WORKSPACE', 'কৃষক মোড') : t('FARM WORKSPACE', 'কৃষক মোড')}
+                {t('FARMER WORKSPACE', 'কৃষক মোড', 'किसान वर्कस्पेस')}
               </span>
             </div>
             <button

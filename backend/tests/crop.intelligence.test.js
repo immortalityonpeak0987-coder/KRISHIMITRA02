@@ -64,7 +64,7 @@ describe('Module 3: Crop Intelligence Suite', () => {
     assert.equal(saline.verdict, 'Not Recommended');
   });
 
-  test('CropSimulationService models sowing delays, rainfall deficits, and thermal shifts', () => {
+  test('CropSimulationService models sowing delays, rainfall deficits, thermal shifts, irrigation, fertilizer, and soil conditions', () => {
     const res = CropSimulationService.simulate({
       farmId: 'farm-bardhaman-01',
       tempOffsetCelsius: 2.0,
@@ -76,6 +76,33 @@ describe('Module 3: Crop Intelligence Suite', () => {
     assert.match(res.waterStressVerdict, /Severe Irrigation Deficit/i);
     assert.match(res.harvestWindowVerdict, /Critical Shift/i);
     assert.match(res.suggestedAdjustment, /short-duration cultivars/i);
+    assert.ok(res.summary && res.summary.length > 20);
+    assert.ok(res.baselineComparison);
+    assert.ok(res.baselineComparison.simulatedVulnerability > res.baselineComparison.baselineVulnerability);
+    assert.ok(res.baselineComparison.simulatedYieldIndexPct < res.baselineComparison.baselineYieldIndexPct);
+    assert.ok(Array.isArray(res.assumptions) && res.assumptions.length >= 3);
+
+    // Supplemental irrigation and organic mulch should reduce vulnerability and improve yield potential
+    const mitigated = CropSimulationService.simulate({
+      farmId: 'farm-bardhaman-01',
+      tempOffsetCelsius: 2.0,
+      rainfallOffsetPercent: -30,
+      sowingDelayDays: 16,
+      irrigationChangePercent: 30,
+      fertilizerScenario: 'organic_mulch'
+    });
+    assert.ok(mitigated.vulnerabilityIndex < res.vulnerabilityIndex);
+    assert.ok(mitigated.baselineComparison.simulatedYieldIndexPct > res.baselineComparison.simulatedYieldIndexPct);
+
+    // Baseline (zero offsets) should have zero delta
+    const baseline = CropSimulationService.simulate({
+      farmId: 'farm-gosaba-01',
+      tempOffsetCelsius: 0,
+      rainfallOffsetPercent: 0,
+      sowingDelayDays: 0
+    });
+    assert.equal(baseline.baselineComparison.vulnerabilityDelta, 0);
+    assert.equal(baseline.baselineComparison.yieldDeltaPct, 0);
   });
 
   test('CropIntelligenceService matches frontend cropService.js contract', () => {
@@ -86,3 +113,4 @@ describe('Module 3: Crop Intelligence Suite', () => {
     assert.ok(Array.isArray(rotationRecs.metadata.rulesChecked));
   });
 });
+

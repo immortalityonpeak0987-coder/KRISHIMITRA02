@@ -5,6 +5,9 @@ import { climateService } from '../../services/climateService';
 import { riskService } from '../../services/riskService';
 import { satelliteService } from '../../services/satelliteService';
 import { soilService } from '../../services/soilService';
+import { MOCK_CLIMATE_BY_FARM } from '../../data/mockClimate';
+import { MOCK_SATELLITE_DATA } from '../../data/mockSatellite';
+import { MOCK_SOIL_DATA } from '../../data/mockSoil';
 import DataSourceCard from '../../components/common/DataSourceCard';
 import DemoBadge from '../../components/common/DemoBadge';
 import FarmMap from '../../components/map/FarmMap';
@@ -27,37 +30,56 @@ import {
 
 export default function OverviewPage() {
   const { activeFarm, farms, switchFarm, t, formatArea } = useFarm();
-  const [climateData, setClimateData] = useState(null);
+  const initialFarmId = activeFarm?.id || 'farm-bardhaman-01';
+  const [climateData, setClimateData] = useState(
+    () => MOCK_CLIMATE_BY_FARM[initialFarmId] || MOCK_CLIMATE_BY_FARM['farm-bardhaman-01']
+  );
   const [climateMeta, setClimateMeta] = useState(null);
   const [riskData, setRiskData] = useState(null);
-  const [satelliteData, setSatelliteData] = useState(null);
-  const [soilData, setSoilData] = useState(null);
+  const [satelliteData, setSatelliteData] = useState(
+    () => MOCK_SATELLITE_DATA[initialFarmId] || MOCK_SATELLITE_DATA['farm-bardhaman-01']
+  );
+  const [soilData, setSoilData] = useState(
+    () => MOCK_SOIL_DATA[initialFarmId] || MOCK_SOIL_DATA['farm-bardhaman-01']
+  );
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function loadOverview() {
-      if (!activeFarm) return;
-      setLoading(true);
-      try {
-        const [cRes, rRes, sRes, soilRes] = await Promise.all([
-          climateService.getClimateByFarmId(activeFarm.id),
-          riskService.getRiskAssessment(activeFarm.id),
-          satelliteService.getSatelliteObservations(activeFarm.id),
-          soilService.getSoilData(activeFarm.id)
-        ]);
+    let isMounted = true;
+    const farmId = activeFarm?.id;
+    if (!farmId) return;
+
+    // Immediately show regional baseline for the selected farm while live API resolves
+    setClimateData(MOCK_CLIMATE_BY_FARM[farmId] || MOCK_CLIMATE_BY_FARM['farm-bardhaman-01']);
+    setSatelliteData(MOCK_SATELLITE_DATA[farmId] || MOCK_SATELLITE_DATA['farm-bardhaman-01']);
+    setSoilData(MOCK_SOIL_DATA[farmId] || MOCK_SOIL_DATA['farm-bardhaman-01']);
+    setLoading(true);
+
+    soilService.getSoilData(farmId).then((soilRes) => {
+      if (isMounted && soilRes?.data) setSoilData(soilRes.data);
+    }).catch(() => {});
+
+    satelliteService.getSatelliteObservations(farmId).then((sRes) => {
+      if (isMounted && sRes?.data) setSatelliteData(sRes.data);
+    }).catch(() => {});
+
+    riskService.getRiskAssessment(farmId).then((rRes) => {
+      if (isMounted && rRes?.data) setRiskData(rRes.data);
+    }).catch(() => {});
+
+    climateService.getClimateByFarmId(farmId).then((cRes) => {
+      if (isMounted && cRes?.data) {
         setClimateData(cRes.data);
         setClimateMeta(cRes.metadata);
-        setRiskData(rRes.data);
-        setSatelliteData(sRes.data);
-        setSoilData(soilRes.data);
-      } catch (err) {
-        console.error('Error loading farm overview:', err);
-      } finally {
-        setLoading(false);
       }
-    }
-    loadOverview();
-  }, [activeFarm]);
+    }).catch(() => {}).finally(() => {
+      if (isMounted) setLoading(false);
+    });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [activeFarm?.id]);
 
   if (!activeFarm) {
     return (
@@ -163,7 +185,7 @@ export default function OverviewPage() {
             }}
           >
             <span>{t('Regional Weather', 'অঞ্চলীয় আবহাওয়া')}</span>
-            <span>Humidity: {snapshot?.relativeHumidity ?? 68}%</span>
+            <span>Humidity: {snapshot?.relativeHumidity ?? '--'}%</span>
           </div>
         </div>
 
@@ -332,117 +354,150 @@ export default function OverviewPage() {
         {/* Right: Soil & Rotation */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           {/* Soil Profile Card */}
-          <div className="card" style={{ flex: 1 }}>
-            <div className="card-header">
-              <h3 className="card-title">
-                <FlaskConical size={18} style={{ color: 'var(--color-primary)' }} />
-                <span>{t('Soil Profile', 'মাটির প্রোফাইল')}</span>
-              </h3>
-              <span className="badge badge-info">
-                {soilData?.labTest?.isDefaultDemo ? 'REGIONAL BASELINE' : 'LAB TEST'}
-              </span>
-            </div>
+          {(() => {
+            const activeLab = soilData?.latestLabTest || soilData?.labTest || {};
+            const phVal = activeLab.ph ?? soilData?.soilGridsModel?.phH2O ?? '--';
+            const ecVal = activeLab.ecDsM ?? activeLab.electricalConductivity ?? '--';
+            const ocVal = activeLab.organicCarbonPct ?? activeLab.organicCarbonPercent ?? '--';
+            const nKg = activeLab.availableNitrogenKgHa;
+            const pKg = activeLab.availablePhosphorusKgHa;
+            const kKg = activeLab.availablePotassiumKgHa;
+            const phLabel = Number(phVal) > 7.4 ? 'Alkaline' : Number(phVal) < 5.8 ? 'Acidic' : 'Neutral';
 
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, 1fr)',
-                gap: '0.75rem',
-                marginBottom: '0.9rem'
-              }}
-            >
-              <div
-                style={{
-                  background: 'var(--color-success-bg)',
-                  padding: '0.7rem',
-                  borderRadius: 'var(--radius-md)',
-                  border: '1px solid rgba(46, 125, 50, 0.3)'
-                }}
-              >
-                <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)' }}>Soil pH</div>
+            return (
+              <div className="card" style={{ flex: 1 }}>
+                <div className="card-header">
+                  <h3 className="card-title">
+                    <FlaskConical size={18} style={{ color: 'var(--color-primary)' }} />
+                    <span>{t('Soil Profile', 'মাটির প্রোফাইল')}</span>
+                  </h3>
+                  <span className="badge badge-info">
+                    {activeLab.isSimulation
+                      ? 'SIMULATION'
+                      : activeLab.isVerifiedLab
+                      ? 'VERIFIED LAB'
+                      : 'REGIONAL BASELINE'}
+                  </span>
+                </div>
+
                 <div
                   style={{
-                    fontSize: '1.3rem',
-                    fontWeight: 800,
-                    color: 'var(--color-text)',
-                    fontVariantNumeric: 'tabular-nums'
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, 1fr)',
+                    gap: '0.75rem',
+                    marginBottom: '0.75rem'
                   }}
                 >
-                  {soilData?.labTest?.ph ?? '6.4'}
-                </div>
-                <div style={{ fontSize: '0.68rem', color: 'var(--color-text-muted)' }}>
-                  Neutral
-                </div>
-              </div>
+                  <div
+                    style={{
+                      background: 'var(--color-success-bg)',
+                      padding: '0.7rem',
+                      borderRadius: 'var(--radius-md)',
+                      border: '1px solid rgba(46, 125, 50, 0.3)'
+                    }}
+                  >
+                    <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)' }}>Soil pH</div>
+                    <div
+                      style={{
+                        fontSize: '1.3rem',
+                        fontWeight: 800,
+                        color: 'var(--color-text)',
+                        fontVariantNumeric: 'tabular-nums'
+                      }}
+                    >
+                      {phVal}
+                    </div>
+                    <div style={{ fontSize: '0.68rem', color: 'var(--color-text-muted)' }}>
+                      {phLabel}
+                    </div>
+                  </div>
 
-              <div
-                style={{
-                  background: 'var(--color-warning-bg)',
-                  padding: '0.7rem',
-                  borderRadius: 'var(--radius-md)',
-                  border: '1px solid rgba(176, 117, 37, 0.3)'
-                }}
-              >
-                <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)' }}>
-                  Salinity (EC)
+                  <div
+                    style={{
+                      background: 'var(--color-warning-bg)',
+                      padding: '0.7rem',
+                      borderRadius: 'var(--radius-md)',
+                      border: '1px solid rgba(176, 117, 37, 0.3)'
+                    }}
+                  >
+                    <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)' }}>
+                      Salinity (EC)
+                    </div>
+                    <div
+                      style={{
+                        fontSize: '1.3rem',
+                        fontWeight: 800,
+                        color: Number(ecVal) >= 4.0 ? '#C62828' : 'var(--color-text)',
+                        fontVariantNumeric: 'tabular-nums'
+                      }}
+                    >
+                      {ecVal} dS/m
+                    </div>
+                    <div style={{ fontSize: '0.68rem', color: 'var(--color-text-muted)' }}>
+                      Threshold: 4.0 dS/m
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      background: 'var(--color-info-bg)',
+                      padding: '0.7rem',
+                      borderRadius: 'var(--radius-md)',
+                      border: '1px solid rgba(46, 125, 50, 0.3)'
+                    }}
+                  >
+                    <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)' }}>
+                      Organic Carbon
+                    </div>
+                    <div
+                      style={{
+                        fontSize: '1.3rem',
+                        fontWeight: 800,
+                        color: 'var(--color-text)',
+                        fontVariantNumeric: 'tabular-nums'
+                      }}
+                    >
+                      {ocVal}%
+                    </div>
+                    <div style={{ fontSize: '0.68rem', color: 'var(--color-text-muted)' }}>
+                      N: {activeLab.nitrogenStatus || (Number(nKg) < 240 ? 'Low' : 'Medium')}
+                    </div>
+                  </div>
                 </div>
+
+                {(nKg !== undefined || pKg !== undefined || kKg !== undefined) && (
+                  <div
+                    style={{
+                      fontSize: '0.75rem',
+                      color: 'var(--color-text)',
+                      background: 'var(--color-surface)',
+                      border: '1px solid var(--color-border)',
+                      borderRadius: 'var(--radius-sm)',
+                      padding: '0.45rem 0.65rem',
+                      marginBottom: '0.65rem'
+                    }}
+                  >
+                    <strong>NPK (kg/ha):</strong> N: {nKg ?? '--'} • P: {pKg ?? '--'} • K: {kKg ?? '--'}
+                  </div>
+                )}
+
                 <div
                   style={{
-                    fontSize: '1.3rem',
-                    fontWeight: 800,
-                    color: 'var(--color-text)',
-                    fontVariantNumeric: 'tabular-nums'
+                    fontSize: '0.78rem',
+                    color: 'var(--color-text-muted)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between'
                   }}
                 >
-                  {soilData?.labTest?.ecDsM ?? '0.85'} dS/m
-                </div>
-                <div style={{ fontSize: '0.68rem', color: 'var(--color-text-muted)' }}>
-                  Threshold: 4.0 dS/m
-                </div>
-              </div>
-
-              <div
-                style={{
-                  background: 'var(--color-info-bg)',
-                  padding: '0.7rem',
-                  borderRadius: 'var(--radius-md)',
-                  border: '1px solid rgba(46, 125, 50, 0.3)'
-                }}
-              >
-                <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)' }}>
-                  Organic Carbon
-                </div>
-                <div
-                  style={{
-                    fontSize: '1.3rem',
-                    fontWeight: 800,
-                    color: 'var(--color-text)',
-                    fontVariantNumeric: 'tabular-nums'
-                  }}
-                >
-                  {soilData?.labTest?.organicCarbonPct ?? '0.68'}%
-                </div>
-                <div style={{ fontSize: '0.68rem', color: 'var(--color-text-muted)' }}>
-                  N: {soilData?.labTest?.nitrogenStatus || 'Medium'}
+                  <span>Texture: {activeFarm.soilType}</span>
+                  <Link to="/app/risk" style={{ color: 'var(--color-primary)', fontWeight: 700 }}>
+                    + Update Soil Test →
+                  </Link>
                 </div>
               </div>
-            </div>
-
-            <div
-              style={{
-                fontSize: '0.78rem',
-                color: 'var(--color-text-muted)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between'
-              }}
-            >
-              <span>Texture: {activeFarm.soilType}</span>
-              <Link to="/app/risk" style={{ color: 'var(--color-primary)', fontWeight: 700 }}>
-                + Update Soil Test →
-              </Link>
-            </div>
-          </div>
+            );
+          })()}
 
           {/* 12-Month Rotation Strip Summary */}
           <div className="card" style={{ flex: 1 }}>
@@ -765,7 +820,15 @@ export default function OverviewPage() {
 }
 
 function soilFriendlyLabel(value) {
-  if (!value) return '--';
-  if (value.includes('Near Saturation')) return 'Very Wet';
-  return 'Good Moisture';
+  if (value === null || value === undefined || value === '') return '--';
+  const strVal = String(value);
+  const numVal = parseFloat(strVal);
+  if (strVal.includes('Near Saturation') || (!Number.isNaN(numVal) && numVal >= 0.4)) {
+    return !Number.isNaN(numVal) ? `Very Wet (${numVal} m³/m³)` : 'Very Wet';
+  }
+  if (!Number.isNaN(numVal) && numVal < 0.18) {
+    return `Low Moisture (${numVal} m³/m³)`;
+  }
+  return !Number.isNaN(numVal) ? `Good Moisture (${numVal} m³/m³)` : 'Good Moisture';
 }
+

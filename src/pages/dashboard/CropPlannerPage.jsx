@@ -22,6 +22,9 @@ export default function CropPlannerPage() {
   const [delayDaysInput, setDelayDaysInput] = useState('');
   const [tempOffsetInput, setTempOffsetInput] = useState('');
   const [rainOffsetInput, setRainOffsetInput] = useState('');
+  const [irrigationInput, setIrrigationInput] = useState('');
+  const [fertilizerScenario, setFertilizerScenario] = useState('balanced');
+  const [soilCondition, setSoilCondition] = useState('baseline');
   const [simulationResult, setSimulationResult] = useState(null);
   const [simError, setSimError] = useState('');
   const [showSimulation, setShowSimulation] = useState(true);
@@ -49,14 +52,49 @@ export default function CropPlannerPage() {
     fetchRecs();
   }, [activeFarm]);
 
-  const runSimulation = async () => {
+  const runSimulation = async (overrideParams = null) => {
     if (!activeFarm) return;
-    const delay = delayDaysInput.trim() === '' ? 0 : Number(delayDaysInput);
-    const temp = tempOffsetInput.trim() === '' ? 0 : parseFloat(tempOffsetInput);
-    const rain = rainOffsetInput.trim() === '' ? 0 : Number(rainOffsetInput);
+    const rawDelay = overrideParams?.delayDaysInput !== undefined ? overrideParams.delayDaysInput : delayDaysInput;
+    const rawTemp = overrideParams?.tempOffsetInput !== undefined ? overrideParams.tempOffsetInput : tempOffsetInput;
+    const rawRain = overrideParams?.rainOffsetInput !== undefined ? overrideParams.rainOffsetInput : rainOffsetInput;
+    const rawIrrig = overrideParams?.irrigationInput !== undefined ? overrideParams.irrigationInput : irrigationInput;
+    const fert = overrideParams?.fertilizerScenario ?? fertilizerScenario;
+    const soilCond = overrideParams?.soilCondition ?? soilCondition;
 
-    if (Number.isNaN(delay) || Number.isNaN(temp) || Number.isNaN(rain)) {
-      setSimError('Please enter valid numbers for the simulation inputs.');
+    const delay = String(rawDelay).trim() === '' ? 0 : Number(rawDelay);
+    const temp = String(rawTemp).trim() === '' ? 0 : parseFloat(rawTemp);
+    const rain = String(rawRain).trim() === '' ? 0 : Number(rawRain);
+    const irrig = String(rawIrrig).trim() === '' ? 0 : Number(rawIrrig);
+
+    if (
+      Number.isNaN(delay) ||
+      Number.isNaN(temp) ||
+      Number.isNaN(rain) ||
+      Number.isNaN(irrig)
+    ) {
+      setSimError('Please enter valid numeric values for the simulation inputs.');
+      setSimulationResult(null);
+      return;
+    }
+
+    if (delay < 0 || delay > 60) {
+      setSimError('Sowing delay must be between 0 and 60 days.');
+      setSimulationResult(null);
+      return;
+    }
+    if (temp < -5 || temp > 8) {
+      setSimError('Temperature offset must be between -5.0°C and +8.0°C.');
+      setSimulationResult(null);
+      return;
+    }
+    if (rain < -80 || rain > 150) {
+      setSimError('Rainfall offset must be between -80% and +150%.');
+      setSimulationResult(null);
+      return;
+    }
+    if (irrig < -50 || irrig > 100) {
+      setSimError('Irrigation adjustment must be between -50% and +100%.');
+      setSimulationResult(null);
       return;
     }
 
@@ -67,7 +105,11 @@ export default function CropPlannerPage() {
         farmId: activeFarm.id,
         sowingDelayDays: delay,
         tempOffsetCelsius: temp,
-        rainfallOffsetPercent: rain
+        rainfallOffsetPercent: rain,
+        irrigationChangePercent: irrig,
+        fertilizerScenario: fert,
+        soilCondition: soilCond,
+        targetCrop: activeFarm.currentCrop || activeFarm.mainCrop || 'Potato'
       });
       setSimulationResult(res);
     } catch (err) {
@@ -149,10 +191,6 @@ export default function CropPlannerPage() {
     Jute: { bg: 'rgba(46, 125, 50, 0.12)', border: 'var(--color-primary)', color: 'var(--color-primary)' },
     Fallow: { bg: 'transparent', border: 'var(--color-border)', color: 'var(--color-text-muted)' }
   };
-
-  const parsedDelay = delayDaysInput.trim() === '' ? 0 : Number(delayDaysInput) || 0;
-  const parsedTemp = tempOffsetInput.trim() === '' ? 0 : parseFloat(tempOffsetInput) || 0;
-  const parsedRain = rainOffsetInput.trim() === '' ? 0 : Number(rainOffsetInput) || 0;
 
   return (
     <div>
@@ -423,7 +461,7 @@ export default function CropPlannerPage() {
                   display: 'grid',
                   gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
                   gap: '0.9rem',
-                  marginBottom: '0.9rem'
+                  marginBottom: plan.limitations ? '0.75rem' : '0.2rem'
                 }}
               >
                 <div
@@ -455,6 +493,7 @@ export default function CropPlannerPage() {
                     {t('Soil Nitrogen', 'মাটির নাইট্রোজেন', 'मिट्टी नाइट्रोजन')}
                   </strong>
                   {plan.soilBenefit?.nitrogenContribution || t('Legume rotation adds nitrogen', 'ডাল শস্য নাইট্রোজেন যোগ করে', 'दलहनी फसल नाइट्रोजन जोड़ती है')}
+                  {plan.soilBenefit?.organicCarbon ? ` • ${plan.soilBenefit.organicCarbon}` : ''}
                 </div>
                 <div
                   style={{
@@ -472,12 +511,27 @@ export default function CropPlannerPage() {
                   {plan.pestCycleBreak || t('Rotating crops disrupts pest buildup', 'ফসল আবর্তন পোকা বৃদ্ধি রোধ করে', 'फसल चक्र कीटों को रोकता है')}
                 </div>
               </div>
+
+              {plan.limitations && (
+                <div
+                  style={{
+                    padding: '0.55rem 0.85rem',
+                    background: 'var(--color-warning-bg)',
+                    border: '1px solid rgba(176, 117, 37, 0.3)',
+                    borderRadius: 'var(--radius-sm)',
+                    fontSize: '0.78rem',
+                    color: 'var(--color-text)'
+                  }}
+                >
+                  <strong style={{ color: '#B07525' }}>{t('Agronomic Caveat:', 'কৃষি সতর্কতা:', 'कृषि सावधानी:')}</strong> {plan.limitations}
+                </div>
+              )}
             </div>
           ))}
         </div>
       </div>
 
-      {/* 3. What-If Simulation with Emptyable Inputs */}
+      {/* 3. Interactive What-If Climate, Irrigation & Soil Simulator */}
       <div className="card" style={{ marginBottom: '1.5rem' }}>
         <div
           className="flex items-center justify-between"
@@ -490,66 +544,126 @@ export default function CropPlannerPage() {
               {t('Test Weather Scenarios (What-If Simulator)', 'আবহাওয়া পরিস্থিতি পরীক্ষা (সিমুলেটর)', 'मौसम परिदृश्य सिम्युलेटर (What-If)')}
             </span>
           </div>
-          <span
-            style={{
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              color: showSimulation ? 'var(--color-primary)' : 'var(--color-text-muted)'
-            }}
-          >
-            {showSimulation ? '▲' : '▼'}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="badge badge-info" style={{ fontSize: '0.68rem' }}>
+              {t('SENSITIVITY MODEL', 'সংবেদনশীলতা মডেল', 'संवेदनशीलता मॉडल')}
+            </span>
+            <span
+              style={{
+                fontSize: '0.7rem',
+                fontWeight: 700,
+                color: showSimulation ? 'var(--color-primary)' : 'var(--color-text-muted)'
+              }}
+            >
+              {showSimulation ? '▲' : '▼'}
+            </span>
+          </div>
         </div>
 
         {showSimulation && (
           <>
             <p style={{ fontSize: '0.82rem', color: 'var(--color-text-muted)', marginBottom: '0.85rem' }}>
               {t(
-                'Enter custom simulation numbers below (fields can be cleared completely) to evaluate sowing delay, temperature, and rainfall changes for ',
+                'Enter custom simulation numbers below (fields can be cleared completely) to evaluate sowing delay, temperature, rainfall, irrigation, fertilizer, and soil salinity scenarios for ',
                 'নিচে আপনার সিমুলেশন সংখ্যা লিখুন (ঘরগুলো সম্পূর্ণ খালি রাখা যাবে) — ',
                 'नीचे अपने सिमुलेशन नंबर दर्ज करें (बॉक्स को पूरी तरह खाली भी रख सकते हैं) — '
               )}
               <strong>{activeFarm.name} ({activeFarm.district})</strong>.
             </p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '1rem' }}>
               <div className="form-group">
-                <label className="form-label">{t('Sowing Delay (days)', 'বপন বিলম্ব (দিন)', 'बुवाई में देरी (दिन)')}</label>
+                <label className="form-label" htmlFor="sim-sowing-delay">
+                  {t('Sowing Delay (days)', 'বপন বিলম্ব (দিন)', 'बुवाई में देरी (दिन)')}
+                </label>
                 <input
+                  id="sim-sowing-delay"
                   type="text"
                   inputMode="numeric"
-                  placeholder="e.g., 12 (leave empty for 0)"
+                  placeholder="e.g., 12 (0 to 60, empty = 0)"
                   className="form-input"
                   value={delayDaysInput}
                   onChange={(e) => setDelayDaysInput(e.target.value)}
                 />
               </div>
               <div className="form-group">
-                <label className="form-label">{t('Temperature Offset (°C)', 'তাপমাত্রা পার্থক্য (°C)', 'तापमान अंतर (°C)')}</label>
+                <label className="form-label" htmlFor="sim-temp-offset">
+                  {t('Temperature Offset (°C)', 'তাপমাত্রা পার্থক্য (°C)', 'तापमान अंतर (°C)')}
+                </label>
                 <input
+                  id="sim-temp-offset"
                   type="text"
                   inputMode="decimal"
-                  placeholder="e.g., 1.5 (leave empty for 0)"
+                  placeholder="e.g., 1.5 (-5 to +8, empty = 0)"
                   className="form-input"
                   value={tempOffsetInput}
                   onChange={(e) => setTempOffsetInput(e.target.value)}
                 />
               </div>
               <div className="form-group">
-                <label className="form-label">{t('Rainfall Offset (%)', 'বৃষ্টিপাত পার্থক্য (%)', 'वर्षा अंतर (%)')}</label>
+                <label className="form-label" htmlFor="sim-rain-offset">
+                  {t('Rainfall Offset (%)', 'বৃষ্টিপাত পার্থক্য (%)', 'वर्षा अंतर (%)')}
+                </label>
                 <input
+                  id="sim-rain-offset"
                   type="text"
                   inputMode="numeric"
-                  placeholder="e.g., -20 (leave empty for 0)"
+                  placeholder="e.g., -25 (-80 to +150, empty = 0)"
                   className="form-input"
                   value={rainOffsetInput}
                   onChange={(e) => setRainOffsetInput(e.target.value)}
                 />
               </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="sim-irrigation-offset">
+                  {t('Irrigation Change (%)', 'সেচের পরিবর্তন (%)', 'सिंचाई में बदलाव (%)')}
+                </label>
+                <input
+                  id="sim-irrigation-offset"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="e.g., 20 (-50 to +100, empty = 0)"
+                  className="form-input"
+                  value={irrigationInput}
+                  onChange={(e) => setIrrigationInput(e.target.value)}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="sim-fertilizer-scenario">
+                  {t('Fertilizer & Nutrient Scenario', 'সার ও পুষ্টি পরিস্থিতি', 'उर्वरक और पोषक परिदृश्य')}
+                </label>
+                <select
+                  id="sim-fertilizer-scenario"
+                  className="form-select"
+                  value={fertilizerScenario}
+                  onChange={(e) => setFertilizerScenario(e.target.value)}
+                >
+                  <option value="balanced">{t('Balanced NPK Baseline', 'সুষম NPK বেসলাইন', 'संतुलित NPK बेसलाइन')}</option>
+                  <option value="legume_compost">{t('Legume N-Fixation + Organic Compost', 'ডাল শস্য নাইট্রোজেন + জৈব সার', 'दलहन नाइट्रोजन + जैविक खाद')}</option>
+                  <option value="low_nitrogen">{t('Low Nitrogen (<200 kg/ha)', 'কম নাইট্রোজেন (<২০০ কেজি/হেক্টর)', 'कम नाइट्रोजन (<200 kg/ha)')}</option>
+                  <option value="excess_urea">{t('Excess Chemical Urea', 'অতিরিক্ত রাসায়নিক ইউরিয়া', 'अधिक रासायनिक यूरिया')}</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="sim-soil-condition">
+                  {t('Soil Salinity / Drainage Condition', 'মাটির লবণাক্ততা / নিষ্কাশন অবস্থা', 'मिट्टी लवणता / जल निकासी स्थिति')}
+                </label>
+                <select
+                  id="sim-soil-condition"
+                  className="form-select"
+                  value={soilCondition}
+                  onChange={(e) => setSoilCondition(e.target.value)}
+                >
+                  <option value="baseline">{t('Normal Non-Saline (EC < 2.0 dS/m)', 'স্বাভাবিক অ-লবণাক্ত (EC < 2.0 dS/m)', 'सामान्य गैर-लवणीय (EC < 2.0 dS/m)')}</option>
+                  <option value="mild_saline">{t('Mild Salinity (EC 2.0–4.0 dS/m)', 'মৃদু লবণাক্ততা (EC 2.0–4.0 dS/m)', 'हल्की लवणता (EC 2.0–4.0 dS/m)')}</option>
+                  <option value="high_saline">{t('High Coastal Salinity (EC ≥ 4.0 dS/m)', 'উচ্চ উপকূলীয় লবণাক্ততা (EC ≥ 4.0 dS/m)', 'उच्च तटीय लवणता (EC ≥ 4.0 dS/m)')}</option>
+                  <option value="waterlogged">{t('Waterlogged Lowland Clay', 'জলমগ্ন নিচু এঁটেল মাটি', 'जलभराव वाली निचली मिट्टी')}</option>
+                </select>
+              </div>
             </div>
             <div className="flex items-center gap-2" style={{ marginTop: '0.75rem', flexWrap: 'wrap' }}>
               <button
                 type="button"
-                onClick={runSimulation}
+                onClick={() => runSimulation()}
                 className="btn btn-primary"
               >
                 <Sun size={16} />
@@ -563,17 +677,32 @@ export default function CropPlannerPage() {
                   setDelayDaysInput('');
                   setTempOffsetInput('');
                   setRainOffsetInput('');
+                  setIrrigationInput('');
+                  setFertilizerScenario('balanced');
+                  setSoilCondition('baseline');
                   setSimulationResult(null);
                   setSimError('');
                 }}
                 className="btn btn-secondary"
               >
-                {t('Clear Inputs', 'ইনপুট মুছুন', 'इनपुट साफ़ करें')}
+                {t('Reset to Baseline', 'বেসলাইনে রিসেট করুন', 'बेसलाइन पर रीसेट करें')}
               </button>
             </div>
 
             {simError && (
-              <div style={{ marginTop: '0.75rem', color: '#C62828', fontSize: '0.82rem' }}>
+              <div
+                role="alert"
+                style={{
+                  marginTop: '0.75rem',
+                  padding: '0.65rem 0.85rem',
+                  background: 'var(--color-danger-bg)',
+                  border: '1px solid #C62828',
+                  borderRadius: 'var(--radius-sm)',
+                  color: '#C62828',
+                  fontSize: '0.82rem',
+                  fontWeight: 600
+                }}
+              >
                 {simError}
               </div>
             )}
@@ -581,8 +710,8 @@ export default function CropPlannerPage() {
             {simulationResult && (
               <div
                 style={{
-                  marginTop: '1rem',
-                  padding: '1rem',
+                  marginTop: '1.1rem',
+                  padding: '1.15rem',
                   background: 'var(--color-surface)',
                   borderRadius: 'var(--radius-md)',
                   border: '1px solid var(--color-border)',
@@ -590,11 +719,227 @@ export default function CropPlannerPage() {
                   color: 'var(--color-text)'
                 }}
               >
-                <strong style={{ color: 'var(--color-primary)', display: 'block', marginBottom: '0.4rem' }}>
-                  {t('Simulation Result', 'সিমুলেশন ফলাফল', 'सिमुलेशन परिणाम')}
-                </strong>
-                <div style={{ lineHeight: 1.6 }}>
-                  {simulationResult.summary || t('Review how delay, heat, or rainfall changes affect your crop plan.', 'বিলম্ব, তাপ বা বৃষ্টিপাতের পরিবর্তন আপনার ফসল পরিকল্পনাকে কীভাবে প্রভাবিত করে তা পর্যালোচনা করুন।')}
+                <div
+                  className="flex items-center justify-between"
+                  style={{ marginBottom: '0.85rem', flexWrap: 'wrap', gap: '0.5rem' }}
+                >
+                  <div>
+                    <strong style={{ color: 'var(--color-primary)', fontSize: '0.96rem', display: 'block' }}>
+                      {t('Simulation Result', 'সিমুলেশন ফলাফল', 'सिमुलेशन परिणाम')}: {simulationResult.scenarioLabel}
+                    </strong>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
+                      {t('Before-vs-After Comparison against Farm Baseline', 'খামারের বেসলাইনের সাথে পূর্ব-পরবর্তী তুলনা', 'खेत की बेसलाइन के साथ पहले और बाद की तुलना')}
+                    </span>
+                  </div>
+                  <span
+                    style={{
+                      padding: '0.28rem 0.7rem',
+                      borderRadius: 'var(--radius-sm)',
+                      fontSize: '0.76rem',
+                      fontFamily: 'var(--font-mono)',
+                      fontWeight: 700,
+                      background:
+                        simulationResult.vulnerabilityIndex > 50
+                          ? 'var(--color-danger-bg)'
+                          : 'var(--color-success-bg)',
+                      color:
+                        simulationResult.vulnerabilityIndex > 50
+                          ? '#C62828'
+                          : 'var(--color-primary)',
+                      border: `1px solid ${
+                        simulationResult.vulnerabilityIndex > 50
+                          ? '#C62828'
+                          : 'rgba(46, 125, 50, 0.35)'
+                      }`
+                    }}
+                  >
+                    {t('Weather Stress Level:', 'আবহাওয়া চাপের মাত্রা:', 'मौसम तनाव स्तर:')} {simulationResult.vulnerabilityIndex} / 100
+                  </span>
+                </div>
+
+                {/* Before-vs-After Quantitative Metrics Grid */}
+                {simulationResult.baselineComparison && (
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                      gap: '0.85rem',
+                      marginBottom: '1rem'
+                    }}
+                  >
+                    <div
+                      style={{
+                        padding: '0.75rem',
+                        background: 'var(--color-secondary)',
+                        borderRadius: 'var(--radius-md)',
+                        border: '1px solid var(--color-border)'
+                      }}
+                    >
+                      <div style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)' }}>
+                        {t('Stress Score (Before → After)', 'চাপের স্কোর (আগে → পরে)', 'तनाव स्कोर (पहले → बाद में)')}
+                      </div>
+                      <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--color-text)', marginTop: '0.2rem' }}>
+                        {simulationResult.baselineComparison.baselineVulnerability} →{' '}
+                        <span style={{ color: simulationResult.vulnerabilityIndex > 50 ? '#C62828' : 'var(--color-primary)' }}>
+                          {simulationResult.baselineComparison.simulatedVulnerability}
+                        </span>{' '}
+                        <span style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)' }}>
+                          ({simulationResult.baselineComparison.vulnerabilityDelta >= 0 ? '+' : ''}
+                          {simulationResult.baselineComparison.vulnerabilityDelta})
+                        </span>
+                      </div>
+                    </div>
+
+                    <div
+                      style={{
+                        padding: '0.75rem',
+                        background: 'var(--color-secondary)',
+                        borderRadius: 'var(--radius-md)',
+                        border: '1px solid var(--color-border)'
+                      }}
+                    >
+                      <div style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)' }}>
+                        {t('Projected Yield Potential (Before → After)', 'সম্ভাব্য ফলন (আগে → পরে)', 'अनुमानित उपज क्षमता (पहले → बाद में)')}
+                      </div>
+                      <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--color-text)', marginTop: '0.2rem' }}>
+                        {simulationResult.baselineComparison.baselineYieldIndexPct}% →{' '}
+                        <span
+                          style={{
+                            color:
+                              simulationResult.baselineComparison.projectedYieldIndexPct < 85
+                                ? '#C62828'
+                                : 'var(--color-primary)'
+                          }}
+                        >
+                          {simulationResult.baselineComparison.projectedYieldIndexPct}%
+                        </span>{' '}
+                        <span style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)' }}>
+                          ({simulationResult.baselineComparison.yieldDeltaPct >= 0 ? '+' : ''}
+                          {simulationResult.baselineComparison.yieldDeltaPct}%)
+                        </span>
+                      </div>
+                    </div>
+
+                    <div
+                      style={{
+                        padding: '0.75rem',
+                        background: 'var(--color-secondary)',
+                        borderRadius: 'var(--radius-md)',
+                        border: '1px solid var(--color-border)'
+                      }}
+                    >
+                      <div style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)' }}>
+                        {t('Irrigation Demand (Before → After)', 'সেচের চাহিদা (আগে → পরে)', 'सिंचाई की मांग (पहले → बाद में)')}
+                      </div>
+                      <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--color-text)', marginTop: '0.2rem' }}>
+                        {simulationResult.baselineComparison.baselineIrrigationMm} mm →{' '}
+                        <span style={{ color: 'var(--color-primary)' }}>
+                          {simulationResult.baselineComparison.simulatedIrrigationMm} mm
+                        </span>{' '}
+                        <span style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)' }}>
+                          ({simulationResult.baselineComparison.irrigationDeltaMm >= 0 ? '+' : ''}
+                          {simulationResult.baselineComparison.irrigationDeltaMm} mm)
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Agronomic Impact Breakdown */}
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                    gap: '0.9rem',
+                    marginBottom: '0.85rem'
+                  }}
+                >
+                  <div
+                    style={{
+                      padding: '0.75rem',
+                      background: 'var(--color-secondary)',
+                      borderRadius: 'var(--radius-sm)',
+                      border: '1px solid var(--color-border)'
+                    }}
+                  >
+                    <span style={{ color: 'var(--color-text-muted)', fontSize: '0.76rem', display: 'block' }}>
+                      {t('Harvest Timing Impact:', 'ফসল কাটার সময়ের প্রভাব:', 'कटाई के समय पर प्रभाव:')}
+                    </span>
+                    <strong style={{ color: 'var(--color-text)', fontSize: '0.83rem' }}>
+                      {simulationResult.harvestWindowVerdict}
+                    </strong>
+                  </div>
+
+                  <div
+                    style={{
+                      padding: '0.75rem',
+                      background: 'var(--color-secondary)',
+                      borderRadius: 'var(--radius-sm)',
+                      border: '1px solid var(--color-border)'
+                    }}
+                  >
+                    <span style={{ color: 'var(--color-text-muted)', fontSize: '0.76rem', display: 'block' }}>
+                      {t('Water & Irrigation Impact:', 'জল ও সেচের প্রভাব:', 'जल और सिंचाई पर प्रभाव:')}
+                    </span>
+                    <strong style={{ color: 'var(--color-text)', fontSize: '0.83rem' }}>
+                      {simulationResult.waterStressVerdict}
+                    </strong>
+                  </div>
+
+                  {simulationResult.soilAndNutrientVerdict && (
+                    <div
+                      style={{
+                        padding: '0.75rem',
+                        background: 'var(--color-secondary)',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1px solid var(--color-border)'
+                      }}
+                    >
+                      <span style={{ color: 'var(--color-text-muted)', fontSize: '0.76rem', display: 'block' }}>
+                        {t('Soil & Fertilizer Response:', 'মাটি ও সারের প্রতিক্রিয়া:', 'मिट्टी और उर्वरक प्रतिक्रिया:')}
+                      </span>
+                      <strong style={{ color: 'var(--color-text)', fontSize: '0.83rem' }}>
+                        {simulationResult.soilAndNutrientVerdict}
+                      </strong>
+                    </div>
+                  )}
+                </div>
+
+                <div
+                  style={{
+                    padding: '0.75rem 0.9rem',
+                    background: 'var(--color-success-bg)',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid rgba(46, 125, 50, 0.3)',
+                    color: 'var(--color-text)',
+                    marginBottom: '0.75rem'
+                  }}
+                >
+                  <strong style={{ color: 'var(--color-primary)' }}>
+                    {t('Recommended Action:', 'প্রস্তাবিত পদক্ষেপ:', 'अनुशंसित कदम:')}{' '}
+                  </strong>
+                  {simulationResult.suggestedAdjustment}
+                </div>
+
+                {/* Scientific Assumptions & Limitations */}
+                <div
+                  style={{
+                    paddingTop: '0.65rem',
+                    borderTop: '1px solid var(--color-border)',
+                    fontSize: '0.74rem',
+                    color: 'var(--color-text-muted)',
+                    lineHeight: 1.5
+                  }}
+                >
+                  <strong style={{ color: 'var(--color-text)' }}>
+                    {t('Scientific Assumptions & Prediction Limitations:', 'বৈজ্ঞানিক অনুমান ও সীমাবদ্ধতা:', 'वैज्ञानिक मान्यताएं और पूर्वानुमान सीमाएं:')}
+                  </strong>
+                  <ul style={{ margin: '0.3rem 0 0', paddingLeft: '1.1rem' }}>
+                    {(simulationResult.assumptions || []).map((item, aIdx) => (
+                      <li key={aIdx}>{item}</li>
+                    ))}
+                    <li>{simulationResult.disclaimer}</li>
+                  </ul>
                 </div>
               </div>
             )}

@@ -27,7 +27,7 @@ export default function DashboardLayout() {
             flex: 1,
             padding: '1.25rem 1.5rem 2.5rem',
             maxWidth: '100%',
-            overflowX: 'hidden'
+            overflowX: 'clip'
           }}
         >
           <div className="container" style={{ padding: 0 }}>

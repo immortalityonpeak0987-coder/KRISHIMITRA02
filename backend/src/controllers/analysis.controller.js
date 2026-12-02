@@ -17,7 +17,7 @@ const CLIMATE_PROFILES = {
       solarRadiation: 18.4,
       windSpeed: 2.6,
       soilMoistureEstimate: 0.28,
-      observationDate: '2026-11-14',
+      observationDate: '2025-11-14',
       status: 'NASA POWER Standardized Grid (0.5°)'
     },
     monthlyTrends: [
@@ -52,7 +52,7 @@ const CLIMATE_PROFILES = {
       solarRadiation: 17.8,
       windSpeed: 2.9,
       soilMoistureEstimate: 0.31,
-      observationDate: '2026-11-14',
+      observationDate: '2025-11-14',
       status: 'NASA POWER Standardized Grid (0.5°)'
     },
     monthlyTrends: [
@@ -87,7 +87,7 @@ const CLIMATE_PROFILES = {
       solarRadiation: 17.1,
       windSpeed: 4.1,
       soilMoistureEstimate: 0.38,
-      observationDate: '2026-11-14',
+      observationDate: '2025-11-14',
       status: 'NASA POWER Standardized Grid (0.5°)'
     },
     monthlyTrends: [
@@ -121,7 +121,8 @@ const SATELLITE_PROFILES = {
       thirtyDayAccumulation: 58.2,
       rainfallRateMmHr: 0.0,
       floodRiskIndex: 'Low (Standing water unlikely on well-drained alluvial slope)',
-      lastPass: '2026-11-14T06:00:00Z',
+      lastPass: '2025-11-14T06:00:00Z',
+      observationDate: '2025-11-14',
       qualityFlag: 'GOOD',
       status: 'DEMO DATA'
     },
@@ -146,13 +147,13 @@ const SATELLITE_PROFILES = {
       ndviHealth: 'Vigorous Green Canopy (Post-Aman Harvest / Early Rabi Emergence)',
       qualityFlag: 'GOOD (Cloud-Cleared Composite)',
       temporalCurve: [
-        { date: 'Jun 15', ndvi: 0.22, evi: 0.16, stage: 'Fallow / Seedling', quality: 'GOOD' },
-        { date: 'Jul 15', ndvi: 0.44, evi: 0.32, stage: 'Tillering (Paddy)', quality: 'CLOUD_INTERPOLATED' },
-        { date: 'Aug 15', ndvi: 0.76, evi: 0.58, stage: 'Peak Vegetative', quality: 'GOOD' },
-        { date: 'Sep 15', ndvi: 0.82, evi: 0.64, stage: 'Heading / Flowering', quality: 'GOOD' },
-        { date: 'Oct 15', ndvi: 0.58, evi: 0.41, stage: 'Maturity / Harvest', quality: 'GOOD' },
-        { date: 'Nov 01', ndvi: 0.32, evi: 0.21, stage: 'Land Prep (Potato)', quality: 'GOOD' },
-        { date: 'Nov 14', ndvi: 0.68, evi: 0.49, stage: 'Early Rabi Emergence', quality: 'GOOD' }
+        { date: 'Jun 15', isoDate: '2025-06-15', displayDate: 'Jun 15, 2025', ndvi: 0.22, evi: 0.16, stage: 'Fallow / Seedling', quality: 'GOOD', cloudCoverPct: 18, surfaceMoisture: '0.21 cm³/cm³ (Pre-Monsoon)', rootZoneMoisture: '0.25 cm³/cm³ (Moderate)', moistureAnomaly: '-0.02 cm³/cm³ vs seasonal mean', sevenDayRainfall: 28.5, thirtyDayRainfall: 112.0, ndviHealth: 'Bare Soil / Early Nursery Preparation' },
+        { date: 'Jul 15', isoDate: '2025-07-15', displayDate: 'Jul 15, 2025', ndvi: 0.44, evi: 0.32, stage: 'Tillering (Paddy)', quality: 'CLOUD_INTERPOLATED', cloudCoverPct: 68, surfaceMoisture: '0.39 cm³/cm³ (Puddled)', rootZoneMoisture: '0.40 cm³/cm³ (Saturated)', moistureAnomaly: '+0.08 cm³/cm³ vs seasonal mean', sevenDayRainfall: 84.0, thirtyDayRainfall: 310.5, ndviHealth: 'Developing Kharif Paddy Stand (Monsoon Cloud-Interpolated)' },
+        { date: 'Aug 15', isoDate: '2025-08-15', displayDate: 'Aug 15, 2025', ndvi: 0.76, evi: 0.58, stage: 'Peak Vegetative', quality: 'GOOD', cloudCoverPct: 24, surfaceMoisture: '0.37 cm³/cm³ (Wet)', rootZoneMoisture: '0.39 cm³/cm³ (Optimal)', moistureAnomaly: '+0.06 cm³/cm³ vs seasonal mean', sevenDayRainfall: 72.4, thirtyDayRainfall: 295.0, ndviHealth: 'Dense Vigorous Kharif Paddy Canopy' },
+        { date: 'Sep 15', isoDate: '2025-09-15', displayDate: 'Sep 15, 2025', ndvi: 0.82, evi: 0.64, stage: 'Heading / Flowering', quality: 'GOOD', cloudCoverPct: 14, surfaceMoisture: '0.35 cm³/cm³ (Sufficient)', rootZoneMoisture: '0.37 cm³/cm³ (Optimal)', moistureAnomaly: '+0.05 cm³/cm³ vs seasonal mean', sevenDayRainfall: 48.0, thirtyDayRainfall: 224.0, ndviHealth: 'Peak Seasonal Biomass (Reproductive Flowering Stage)' },
+        { date: 'Oct 15', isoDate: '2025-10-15', displayDate: 'Oct 15, 2025', ndvi: 0.58, evi: 0.41, stage: 'Maturity / Harvest', quality: 'GOOD', cloudCoverPct: 8, surfaceMoisture: '0.30 cm³/cm³ (Draining)', rootZoneMoisture: '0.34 cm³/cm³ (Optimal)', moistureAnomaly: '+0.03 cm³/cm³ vs seasonal mean', sevenDayRainfall: 14.2, thirtyDayRainfall: 118.4, ndviHealth: 'Senescing Grain-Maturity Canopy Prior to Harvest' },
+        { date: 'Nov 01', isoDate: '2025-11-01', displayDate: 'Nov 01, 2025', ndvi: 0.32, evi: 0.21, stage: 'Land Prep (Potato)', quality: 'GOOD', cloudCoverPct: 4, surfaceMoisture: '0.26 cm³/cm³ (Tillage Ready)', rootZoneMoisture: '0.31 cm³/cm³ (Optimal)', moistureAnomaly: '+0.02 cm³/cm³ vs seasonal mean', sevenDayRainfall: 4.5, thirtyDayRainfall: 74.0, ndviHealth: 'Post-Harvest Stubble & Rabi Potato Ridging' },
+        { date: 'Nov 14', isoDate: '2025-11-14', displayDate: 'Nov 14, 2025', ndvi: 0.68, evi: 0.49, stage: 'Early Rabi Emergence', quality: 'GOOD', cloudCoverPct: 3, surfaceMoisture: '0.28 cm³/cm³ (Sufficient)', rootZoneMoisture: '0.32 cm³/cm³ (Optimal)', moistureAnomaly: '+0.04 cm³/cm³ vs 5-yr seasonal mean', sevenDayRainfall: 2.4, thirtyDayRainfall: 58.2, ndviHealth: 'Vigorous Green Canopy (Post-Aman Harvest / Early Rabi Emergence)' }
       ],
       ndviDistribution: [
         { bin: '0.1–0.2', pct: 4 },
@@ -173,7 +174,8 @@ const SATELLITE_PROFILES = {
       thirtyDayAccumulation: 64.0,
       rainfallRateMmHr: 0.0,
       floodRiskIndex: 'Low (Drained medium-upland topography)',
-      lastPass: '2026-11-14T06:00:00Z',
+      lastPass: '2025-11-14T06:00:00Z',
+      observationDate: '2025-11-14',
       qualityFlag: 'GOOD',
       status: 'DEMO DATA'
     },
@@ -198,13 +200,13 @@ const SATELLITE_PROFILES = {
       ndviHealth: 'Healthy Green Biomass (Mustard Emergence)',
       qualityFlag: 'GOOD',
       temporalCurve: [
-        { date: 'Jun 15', ndvi: 0.65, evi: 0.48, stage: 'Jute Maturity', quality: 'GOOD' },
-        { date: 'Jul 15', ndvi: 0.35, evi: 0.25, stage: 'Paddy Transplanting', quality: 'CLOUD_INTERPOLATED' },
-        { date: 'Aug 15', ndvi: 0.74, evi: 0.56, stage: 'Paddy Tillering', quality: 'GOOD' },
-        { date: 'Sep 15', ndvi: 0.80, evi: 0.62, stage: 'Paddy Panicle', quality: 'GOOD' },
-        { date: 'Oct 15', ndvi: 0.52, evi: 0.38, stage: 'Harvest', quality: 'GOOD' },
-        { date: 'Nov 01', ndvi: 0.28, evi: 0.19, stage: 'Mustard Sowing', quality: 'GOOD' },
-        { date: 'Nov 14', ndvi: 0.64, evi: 0.45, stage: 'Mustard Emergence', quality: 'GOOD' }
+        { date: 'Jun 15', isoDate: '2025-06-15', displayDate: 'Jun 15, 2025', ndvi: 0.65, evi: 0.48, stage: 'Jute Maturity', quality: 'GOOD', cloudCoverPct: 16, surfaceMoisture: '0.29 cm³/cm³ (Sufficient)', rootZoneMoisture: '0.33 cm³/cm³ (Optimal)', moistureAnomaly: '+0.01 cm³/cm³ vs seasonal mean', sevenDayRainfall: 34.0, thirtyDayRainfall: 128.0, ndviHealth: 'Mature Pre-Kharif Jute Stand Before Retting' },
+        { date: 'Jul 15', isoDate: '2025-07-15', displayDate: 'Jul 15, 2025', ndvi: 0.35, evi: 0.25, stage: 'Paddy Transplanting', quality: 'CLOUD_INTERPOLATED', cloudCoverPct: 72, surfaceMoisture: '0.38 cm³/cm³ (Puddled)', rootZoneMoisture: '0.39 cm³/cm³ (Saturated)', moistureAnomaly: '+0.06 cm³/cm³ vs seasonal mean', sevenDayRainfall: 91.0, thirtyDayRainfall: 325.0, ndviHealth: 'Newly Transplanted Aman Paddy (Monsoon Cloud-Interpolated)' },
+        { date: 'Aug 15', isoDate: '2025-08-15', displayDate: 'Aug 15, 2025', ndvi: 0.74, evi: 0.56, stage: 'Paddy Tillering', quality: 'GOOD', cloudCoverPct: 22, surfaceMoisture: '0.36 cm³/cm³ (Wet)', rootZoneMoisture: '0.38 cm³/cm³ (Optimal)', moistureAnomaly: '+0.04 cm³/cm³ vs seasonal mean', sevenDayRainfall: 68.5, thirtyDayRainfall: 288.0, ndviHealth: 'Vigorous Kharif Paddy Vegetative Tillering' },
+        { date: 'Sep 15', isoDate: '2025-09-15', displayDate: 'Sep 15, 2025', ndvi: 0.80, evi: 0.62, stage: 'Paddy Panicle', quality: 'GOOD', cloudCoverPct: 12, surfaceMoisture: '0.34 cm³/cm³ (Sufficient)', rootZoneMoisture: '0.36 cm³/cm³ (Optimal)', moistureAnomaly: '+0.03 cm³/cm³ vs seasonal mean', sevenDayRainfall: 45.0, thirtyDayRainfall: 215.0, ndviHealth: 'Peak Kharif Canopy at Panicle Initiation' },
+        { date: 'Oct 15', isoDate: '2025-10-15', displayDate: 'Oct 15, 2025', ndvi: 0.52, evi: 0.38, stage: 'Harvest', quality: 'GOOD', cloudCoverPct: 9, surfaceMoisture: '0.29 cm³/cm³ (Draining)', rootZoneMoisture: '0.33 cm³/cm³ (Optimal)', moistureAnomaly: '+0.01 cm³/cm³ vs seasonal mean', sevenDayRainfall: 16.0, thirtyDayRainfall: 122.0, ndviHealth: 'Ripening Paddy Stand Entering Harvest Window' },
+        { date: 'Nov 01', isoDate: '2025-11-01', displayDate: 'Nov 01, 2025', ndvi: 0.28, evi: 0.19, stage: 'Mustard Sowing', quality: 'GOOD', cloudCoverPct: 5, surfaceMoisture: '0.28 cm³/cm³ (Tillage Ready)', rootZoneMoisture: '0.32 cm³/cm³ (Optimal)', moistureAnomaly: '+0.01 cm³/cm³ vs seasonal mean', sevenDayRainfall: 5.2, thirtyDayRainfall: 78.5, ndviHealth: 'Seedbed Preparation & Early Mustard Sowing' },
+        { date: 'Nov 14', isoDate: '2025-11-14', displayDate: 'Nov 14, 2025', ndvi: 0.64, evi: 0.45, stage: 'Mustard Emergence', quality: 'GOOD', cloudCoverPct: 4, surfaceMoisture: '0.31 cm³/cm³ (Sufficient)', rootZoneMoisture: '0.34 cm³/cm³ (Optimal)', moistureAnomaly: '+0.02 cm³/cm³ vs seasonal mean', sevenDayRainfall: 3.1, thirtyDayRainfall: 64.0, ndviHealth: 'Healthy Green Biomass (Mustard Emergence)' }
       ],
       ndviDistribution: [
         { bin: '0.1–0.2', pct: 5 },
@@ -225,7 +227,8 @@ const SATELLITE_PROFILES = {
       thirtyDayAccumulation: 142.5,
       rainfallRateMmHr: 0.2,
       floodRiskIndex: 'Elevated Lowland Wetness (Sluice-gate drainage dependent)',
-      lastPass: '2026-11-14T06:00:00Z',
+      lastPass: '2025-11-14T06:00:00Z',
+      observationDate: '2025-11-14',
       qualityFlag: 'GOOD',
       status: 'DEMO DATA'
     },
@@ -250,13 +253,13 @@ const SATELLITE_PROFILES = {
       ndviHealth: 'Moderate Canopy (Patchy salinity stress in lowland plots)',
       qualityFlag: 'GOOD',
       temporalCurve: [
-        { date: 'Jun 15', ndvi: 0.20, evi: 0.14, stage: 'Saline Fallow', quality: 'GOOD' },
-        { date: 'Jul 15', ndvi: 0.38, evi: 0.27, stage: 'Rainfed Paddy Seedling', quality: 'CLOUD_INTERPOLATED' },
-        { date: 'Aug 15', ndvi: 0.68, evi: 0.51, stage: 'Active Tillering', quality: 'GOOD' },
-        { date: 'Sep 15', ndvi: 0.72, evi: 0.54, stage: 'Heading', quality: 'GOOD' },
-        { date: 'Oct 15', ndvi: 0.65, evi: 0.47, stage: 'Grain Filling', quality: 'GOOD' },
-        { date: 'Nov 01', ndvi: 0.55, evi: 0.39, stage: 'Late Harvest', quality: 'GOOD' },
-        { date: 'Nov 14', ndvi: 0.54, evi: 0.38, stage: 'Relay Khesari Emergence', quality: 'GOOD' }
+        { date: 'Jun 15', isoDate: '2025-06-15', displayDate: 'Jun 15, 2025', ndvi: 0.20, evi: 0.14, stage: 'Saline Fallow', quality: 'GOOD', cloudCoverPct: 24, surfaceMoisture: '0.27 cm³/cm³ (Saline Crust)', rootZoneMoisture: '0.31 cm³/cm³ (Brackish)', moistureAnomaly: '-0.01 cm³/cm³ vs seasonal mean', sevenDayRainfall: 45.0, thirtyDayRainfall: 165.0, ndviHealth: 'Pre-Monsoon Leaching of Saline Topsoil' },
+        { date: 'Jul 15', isoDate: '2025-07-15', displayDate: 'Jul 15, 2025', ndvi: 0.38, evi: 0.27, stage: 'Rainfed Paddy Seedling', quality: 'CLOUD_INTERPOLATED', cloudCoverPct: 78, surfaceMoisture: '0.43 cm³/cm³ (Inundated)', rootZoneMoisture: '0.45 cm³/cm³ (Saturated)', moistureAnomaly: '+0.11 cm³/cm³ vs seasonal mean', sevenDayRainfall: 118.0, thirtyDayRainfall: 412.0, ndviHealth: 'Rainfed Lowland Transplanting (Monsoon Cloud-Interpolated)' },
+        { date: 'Aug 15', isoDate: '2025-08-15', displayDate: 'Aug 15, 2025', ndvi: 0.68, evi: 0.51, stage: 'Active Tillering', quality: 'GOOD', cloudCoverPct: 29, surfaceMoisture: '0.42 cm³/cm³ (Near Saturation)', rootZoneMoisture: '0.44 cm³/cm³ (Waterlogged)', moistureAnomaly: '+0.10 cm³/cm³ vs seasonal mean', sevenDayRainfall: 96.0, thirtyDayRainfall: 380.0, ndviHealth: 'Established Salt-Tolerant Aman Paddy Stand' },
+        { date: 'Sep 15', isoDate: '2025-09-15', displayDate: 'Sep 15, 2025', ndvi: 0.72, evi: 0.54, stage: 'Heading', quality: 'GOOD', cloudCoverPct: 19, surfaceMoisture: '0.41 cm³/cm³ (Near Saturation)', rootZoneMoisture: '0.43 cm³/cm³ (Waterlogged)', moistureAnomaly: '+0.09 cm³/cm³ vs seasonal mean', sevenDayRainfall: 74.0, thirtyDayRainfall: 315.0, ndviHealth: 'Peak Coastal Paddy Canopy at Heading Stage' },
+        { date: 'Oct 15', isoDate: '2025-10-15', displayDate: 'Oct 15, 2025', ndvi: 0.65, evi: 0.47, stage: 'Grain Filling', quality: 'GOOD', cloudCoverPct: 14, surfaceMoisture: '0.39 cm³/cm³ (Near Saturation)', rootZoneMoisture: '0.42 cm³/cm³ (Waterlogged)', moistureAnomaly: '+0.09 cm³/cm³ vs seasonal mean', sevenDayRainfall: 38.0, thirtyDayRainfall: 198.0, ndviHealth: 'Grain Filling Under Post-Monsoon Coastal Humidity' },
+        { date: 'Nov 01', isoDate: '2025-11-01', displayDate: 'Nov 01, 2025', ndvi: 0.55, evi: 0.39, stage: 'Late Harvest', quality: 'GOOD', cloudCoverPct: 9, surfaceMoisture: '0.38 cm³/cm³ (Near Saturation)', rootZoneMoisture: '0.41 cm³/cm³ (Waterlogged Subsoil)', moistureAnomaly: '+0.09 cm³/cm³ vs seasonal mean', sevenDayRainfall: 19.5, thirtyDayRainfall: 158.0, ndviHealth: 'Late Aman Harvest & Residual Moisture Retention' },
+        { date: 'Nov 14', isoDate: '2025-11-14', displayDate: 'Nov 14, 2025', ndvi: 0.54, evi: 0.38, stage: 'Relay Khesari Emergence', quality: 'GOOD', cloudCoverPct: 6, surfaceMoisture: '0.38 cm³/cm³ (Near Saturation)', rootZoneMoisture: '0.41 cm³/cm³ (Waterlogged Subsoil)', moistureAnomaly: '+0.09 cm³/cm³ vs seasonal mean', sevenDayRainfall: 12.8, thirtyDayRainfall: 142.5, ndviHealth: 'Moderate Canopy (Patchy salinity stress in lowland plots)' }
       ],
       ndviDistribution: [
         { bin: '0.1–0.2', pct: 11 },
@@ -274,42 +277,80 @@ const SATELLITE_PROFILES = {
 // In-memory cache for live upstream endpoint data so requests remain fast and resilient
 const liveEndpointCache = {
   powerByCoord: new Map(),
+  powerOk: false,
+  cmrOk: false,
   cmrCollection: null,
+  appeearsOk: false,
   appeearsProductsCount: null,
+  geeOk: false,
   geeDiscoveryRevision: null,
-  lastProbedAt: 0
+  lastProbedAt: 0,
+  nominatimByQuery: new Map(),
+  lastNominatimFetchAt: 0
 };
+
+function formatYyyyMmDd(dateObj) {
+  const y = dateObj.getUTCFullYear();
+  const m = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getUTCDate()).padStart(2, '0');
+  return `${y}${m}${d}`;
+}
 
 async function fetchLiveNasaPowerSnapshot(lat, lon) {
   const key = `${Number(lat).toFixed(2)},${Number(lon).toFixed(2)}`;
   const cached = liveEndpointCache.powerByCoord.get(key);
   if (cached && Date.now() - cached.ts < 3600_000) {
-    return cached.data;
+    return { ...cached.data, fromCache: true };
   }
   try {
+    const endDate = new Date(Date.now() - 2 * 86400_000);
+    const startDate = new Date(endDate.getTime() - 14 * 86400_000);
+    const startStr = formatYyyyMmDd(startDate);
+    const endStr = formatYyyyMmDd(endDate);
+
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 3500);
-    const url = `https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M,T2M_MAX,T2M_MIN,PRECTOTCORR,RH2M,WS2M,ALLSKY_SFC_SW_DWN&community=AG&longitude=${lon}&latitude=${lat}&start=20250101&end=20250105&format=JSON`;
+    const url = `https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M,T2M_MAX,T2M_MIN,PRECTOTCORR,RH2M,WS2M,ALLSKY_SFC_SW_DWN&community=AG&longitude=${lon}&latitude=${lat}&start=${startStr}&end=${endStr}&format=JSON`;
     const res = await fetch(url, { signal: ctrl.signal });
     clearTimeout(timer);
     if (!res.ok) return null;
     const json = await res.json();
     const param = json?.properties?.parameter || {};
-    const pickValid = (obj) => {
-      if (!obj) return null;
-      const vals = Object.values(obj).map(Number).filter((v) => !Number.isNaN(v) && v > -900);
-      return vals.length > 0 ? vals[vals.length - 1] : null;
+    const pickValidWithDate = (obj, targetDateKey = null) => {
+      if (!obj) return { val: null, dateKey: null };
+      if (targetDateKey && obj[targetDateKey] !== undefined) {
+        const num = Number(obj[targetDateKey]);
+        if (!Number.isNaN(num) && num > -900) {
+          return { val: num, dateKey: targetDateKey };
+        }
+      }
+      const entries = Object.entries(obj)
+        .map(([k, v]) => [k, Number(v)])
+        .filter(([, v]) => !Number.isNaN(v) && v > -900);
+      if (entries.length === 0) return { val: null, dateKey: null };
+      const [dateKey, val] = entries[entries.length - 1];
+      return { val, dateKey };
     };
+    const t2mEntry = pickValidWithDate(param.T2M);
+    if (t2mEntry.val === null) return null;
+    const rawDate = t2mEntry.dateKey;
+    const formattedObsDate =
+      rawDate && rawDate.length === 8
+        ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`
+        : null;
     const parsed = {
-      t2m: pickValid(param.T2M),
-      t2mMax: pickValid(param.T2M_MAX),
-      t2mMin: pickValid(param.T2M_MIN),
-      precip: pickValid(param.PRECTOTCORR),
-      rh2m: pickValid(param.RH2M),
-      ws2m: pickValid(param.WS2M),
-      solar: pickValid(param.ALLSKY_SFC_SW_DWN),
-      elevationMeters: json?.geometry?.coordinates?.[2] ?? null
+      t2m: t2mEntry.val,
+      t2mMax: pickValidWithDate(param.T2M_MAX, rawDate).val,
+      t2mMin: pickValidWithDate(param.T2M_MIN, rawDate).val,
+      precip: pickValidWithDate(param.PRECTOTCORR, rawDate).val,
+      rh2m: pickValidWithDate(param.RH2M, rawDate).val,
+      ws2m: pickValidWithDate(param.WS2M, rawDate).val,
+      solar: pickValidWithDate(param.ALLSKY_SFC_SW_DWN, rawDate).val,
+      observationDate: formattedObsDate,
+      elevationMeters: json?.geometry?.coordinates?.[2] ?? null,
+      fromCache: false
     };
+    liveEndpointCache.powerOk = true;
     liveEndpointCache.powerByCoord.set(key, { ts: Date.now(), data: parsed });
     return parsed;
   } catch {
@@ -318,40 +359,83 @@ async function fetchLiveNasaPowerSnapshot(lat, lon) {
 }
 
 async function probeConfirmedCatalogEndpoints() {
-  if (Date.now() - liveEndpointCache.lastProbedAt < 3600_000 && liveEndpointCache.cmrCollection) {
+  if (Date.now() - liveEndpointCache.lastProbedAt < 3600_000 && liveEndpointCache.lastProbedAt > 0) {
     return liveEndpointCache;
   }
   liveEndpointCache.lastProbedAt = Date.now();
   await Promise.allSettled([
     (async () => {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 3000);
-      const r = await fetch('https://cmr.earthdata.nasa.gov/search/collections.json?short_name=MOD13Q1&page_size=1', { signal: ctrl.signal });
-      clearTimeout(t);
-      if (r.ok) {
-        const j = await r.json();
-        const entry = j?.feed?.entry?.[0];
-        liveEndpointCache.cmrCollection = entry ? `${entry.short_name} v${entry.version_id} (${entry.archive_center || 'LP DAAC'})` : 'MOD13Q1 v061';
+      try {
+        const endDate = new Date(Date.now() - 2 * 86400_000);
+        const startDate = new Date(endDate.getTime() - 7 * 86400_000);
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 3000);
+        const r = await fetch(
+          `https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M&community=AG&longitude=87.86&latitude=23.23&start=${formatYyyyMmDd(startDate)}&end=${formatYyyyMmDd(endDate)}&format=JSON`,
+          { signal: ctrl.signal }
+        );
+        clearTimeout(t);
+        liveEndpointCache.powerOk = r.ok;
+      } catch {
+        liveEndpointCache.powerOk = false;
       }
     })(),
     (async () => {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 3000);
-      const r = await fetch('https://appeears.earthdatacloud.nasa.gov/api/product', { signal: ctrl.signal });
-      clearTimeout(t);
-      if (r.ok) {
-        const j = await r.json();
-        if (Array.isArray(j)) liveEndpointCache.appeearsProductsCount = j.length;
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 3000);
+        const r = await fetch('https://cmr.earthdata.nasa.gov/search/collections.json?short_name=MOD13Q1&page_size=1', { signal: ctrl.signal });
+        clearTimeout(t);
+        if (r.ok) {
+          const j = await r.json();
+          const entry = j?.feed?.entry?.[0];
+          liveEndpointCache.cmrOk = true;
+          liveEndpointCache.cmrCollection = entry ? `${entry.short_name} v${entry.version_id} (${entry.archive_center || 'LP DAAC'})` : null;
+        } else {
+          liveEndpointCache.cmrOk = false;
+          liveEndpointCache.cmrCollection = null;
+        }
+      } catch {
+        liveEndpointCache.cmrOk = false;
+        liveEndpointCache.cmrCollection = null;
       }
     })(),
     (async () => {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 3000);
-      const r = await fetch('https://earthengine.googleapis.com/$discovery/rest?version=v1', { signal: ctrl.signal });
-      clearTimeout(t);
-      if (r.ok) {
-        const j = await r.json();
-        liveEndpointCache.geeDiscoveryRevision = j?.revision || 'v1';
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 3000);
+        const r = await fetch('https://appeears.earthdatacloud.nasa.gov/api/product', { signal: ctrl.signal });
+        clearTimeout(t);
+        if (r.ok) {
+          const j = await r.json();
+          liveEndpointCache.appeearsOk = Array.isArray(j);
+          liveEndpointCache.appeearsProductsCount = Array.isArray(j) ? j.length : null;
+        } else {
+          liveEndpointCache.appeearsOk = false;
+          liveEndpointCache.appeearsProductsCount = null;
+        }
+      } catch {
+        liveEndpointCache.appeearsOk = false;
+        liveEndpointCache.appeearsProductsCount = null;
+      }
+    })(),
+    (async () => {
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 3000);
+        const r = await fetch('https://earthengine.googleapis.com/$discovery/rest?version=v1', { signal: ctrl.signal });
+        clearTimeout(t);
+        if (r.ok) {
+          const j = await r.json();
+          liveEndpointCache.geeOk = true;
+          liveEndpointCache.geeDiscoveryRevision = j?.revision || null;
+        } else {
+          liveEndpointCache.geeOk = false;
+          liveEndpointCache.geeDiscoveryRevision = null;
+        }
+      } catch {
+        liveEndpointCache.geeOk = false;
+        liveEndpointCache.geeDiscoveryRevision = null;
       }
     })()
   ]);
@@ -365,12 +449,77 @@ export async function getClimateByFarmId(req, res, next) {
     const isGosaba = String(farm.district || farmId).toLowerCase().includes('24 parganas') || String(farmId).includes('gosaba');
     const isHooghly = String(farm.district || farmId).toLowerCase().includes('hooghly') || String(farmId).includes('hooghly');
 
-    const baseProfile = CLIMATE_PROFILES[farmId]
-      || (isGosaba ? CLIMATE_PROFILES['farm-gosaba-03'] : isHooghly ? CLIMATE_PROFILES['farm-hooghly-02'] : CLIMATE_PROFILES['farm-bardhaman-01']);
+    const isSeededClimateFarm = Boolean(CLIMATE_PROFILES[farmId]);
+    const fallbackRegionId = isSeededClimateFarm
+      ? farmId
+      : isGosaba
+        ? 'farm-gosaba-03'
+        : isHooghly
+          ? 'farm-hooghly-02'
+          : 'farm-bardhaman-01';
+    const baseProfile = CLIMATE_PROFILES[fallbackRegionId];
 
     const envProfile = await EnvironmentalStandardizationService.getFarmEnvironmentalProfile(farmId);
     const livePower = await fetchLiveNasaPowerSnapshot(farm.coordinates.latitude, farm.coordinates.longitude);
-    const hasLiveObs = Boolean(livePower) || (envProfile.observationsCount || 0) > 0;
+    const hasLivePower = Boolean(livePower && livePower.t2m !== null);
+    const hasEnvObs = (envProfile.observationsCount || 0) > 0;
+    const hasLiveObs = hasLivePower || hasEnvObs;
+
+    let currentSnapshot;
+    let dataOriginLabel;
+
+    if (hasLivePower) {
+      dataOriginLabel = livePower.fromCache ? 'CACHED LIVE API' : 'LIVE API';
+      currentSnapshot = {
+        temperature: livePower.t2m,
+        maxTemperature: livePower.t2mMax ?? null,
+        minTemperature: livePower.t2mMin ?? null,
+        relativeHumidity: livePower.rh2m ?? null,
+        dailyRainfallMm: livePower.precip ?? null,
+        rainfallMonthlyToDate: livePower.precip ?? null,
+        windSpeed: livePower.ws2m ?? null,
+        solarRadiation: livePower.solar ?? null,
+        soilMoistureEstimate: null,
+        observationDate: livePower.observationDate,
+        elevationMeters: livePower.elevationMeters ?? null,
+        status: livePower.fromCache
+          ? 'CACHED — NASA POWER Daily Point API'
+          : 'LIVE HTTP 200 — NASA POWER Daily Point API'
+      };
+    } else if (hasEnvObs) {
+      dataOriginLabel = 'CALIBRATED REGIONAL BASELINE';
+      const metrics = envProfile.aggregated?.metrics || {};
+      currentSnapshot = {
+        temperature: metrics.SURFACE_TEMPERATURE?.mean ?? null,
+        maxTemperature: metrics.SURFACE_TEMPERATURE?.max ?? null,
+        minTemperature: metrics.SURFACE_TEMPERATURE?.min ?? null,
+        relativeHumidity: metrics.RELATIVE_HUMIDITY?.mean ?? null,
+        dailyRainfallMm: metrics.RAINFALL_ACCUMULATION?.latest ?? null,
+        rainfallMonthlyToDate: metrics.RAINFALL_ACCUMULATION?.sum ?? null,
+        windSpeed: metrics.WIND_SPEED?.mean ?? null,
+        solarRadiation: metrics.SOLAR_RADIATION?.mean ?? null,
+        soilMoistureEstimate: metrics.SOIL_MOISTURE_SURFACE?.mean ?? null,
+        observationDate: envProfile.lastUpdated ? String(envProfile.lastUpdated).slice(0, 10) : baseProfile.currentSnapshot.observationDate,
+        elevationMeters: null,
+        status: 'Standardized Farm Environmental Observations'
+      };
+    } else {
+      dataOriginLabel = 'REGIONAL BASELINE';
+      currentSnapshot = {
+        temperature: baseProfile.currentSnapshot.temperature,
+        maxTemperature: baseProfile.currentSnapshot.maxTemperature,
+        minTemperature: baseProfile.currentSnapshot.minTemperature,
+        relativeHumidity: baseProfile.currentSnapshot.relativeHumidity,
+        dailyRainfallMm: null,
+        rainfallMonthlyToDate: baseProfile.currentSnapshot.rainfallMonthlyToDate,
+        windSpeed: baseProfile.currentSnapshot.windSpeed,
+        solarRadiation: baseProfile.currentSnapshot.solarRadiation,
+        soilMoistureEstimate: baseProfile.currentSnapshot.soilMoistureEstimate,
+        observationDate: baseProfile.currentSnapshot.observationDate,
+        elevationMeters: null,
+        status: baseProfile.currentSnapshot.status
+      };
+    }
 
     return res.status(200).json({
       status: 'success',
@@ -378,18 +527,9 @@ export async function getClimateByFarmId(req, res, next) {
         farmId,
         locationName: `${farm.village ? farm.village + ', ' : ''}${farm.district}, WB`,
         coordinates: `${farm.coordinates.latitude.toFixed(2)}° N, ${farm.coordinates.longitude.toFixed(2)}° E`,
-        currentSnapshot: {
-          ...baseProfile.currentSnapshot,
-          temperature: envProfile.aggregated?.metrics?.SURFACE_TEMPERATURE?.mean ?? livePower?.t2m ?? baseProfile.currentSnapshot.temperature,
-          maxTemperature: livePower?.t2mMax ?? baseProfile.currentSnapshot.maxTemperature,
-          minTemperature: livePower?.t2mMin ?? baseProfile.currentSnapshot.minTemperature,
-          relativeHumidity: envProfile.aggregated?.metrics?.RELATIVE_HUMIDITY?.mean ?? livePower?.rh2m ?? baseProfile.currentSnapshot.relativeHumidity,
-          rainfallMonthlyToDate: envProfile.aggregated?.metrics?.RAINFALL_ACCUMULATION?.sum ?? baseProfile.currentSnapshot.rainfallMonthlyToDate,
-          windSpeed: envProfile.aggregated?.metrics?.WIND_SPEED?.mean ?? livePower?.ws2m ?? baseProfile.currentSnapshot.windSpeed,
-          solarRadiation: envProfile.aggregated?.metrics?.SOLAR_RADIATION?.mean ?? livePower?.solar ?? baseProfile.currentSnapshot.solarRadiation,
-          elevationMeters: livePower?.elevationMeters ?? 15.81,
-          status: livePower ? 'LIVE HTTP 200 — NASA POWER Daily Point API' : baseProfile.currentSnapshot.status
-        },
+        isRegionalBaselineFallback: !isSeededClimateFarm,
+        fallbackRegionId,
+        currentSnapshot,
         monthlyTrends: baseProfile.monthlyTrends,
         anomalies: baseProfile.anomalies,
         historicalMetrics: envProfile.aggregated?.metrics || {}
@@ -400,7 +540,11 @@ export async function getClimateByFarmId(req, res, next) {
         spatialResolution: '0.5° x 0.5° (~50 km MERRA-2 Assimilation Grid)',
         temporalCoverage: '10-Year Climatological Normals + Live Point Query',
         dataState: hasLiveObs ? 'LIVE' : 'DEMO',
+        dataOriginLabel,
+        isCached: Boolean(livePower?.fromCache),
         isDemoData: !hasLiveObs,
+        isRegionalBaselineFallback: !isSeededClimateFarm,
+        fallbackRegionId,
         lastUpdated: new Date().toISOString(),
         caveat: 'NASA POWER values are model-derived 0.5° (~50km) gridded estimates, not on-farm weather stations. Micro-climates may vary locally.'
       }
@@ -417,8 +561,15 @@ export async function getSatelliteByFarmId(req, res, next) {
     const isGosaba = String(farm.district || farmId).toLowerCase().includes('24 parganas') || String(farmId).includes('gosaba');
     const isHooghly = String(farm.district || farmId).toLowerCase().includes('hooghly') || String(farmId).includes('hooghly');
 
-    const satProfile = SATELLITE_PROFILES[farmId]
-      || (isGosaba ? SATELLITE_PROFILES['farm-gosaba-03'] : isHooghly ? SATELLITE_PROFILES['farm-hooghly-02'] : SATELLITE_PROFILES['farm-bardhaman-01']);
+    const isSeededSatelliteFarm = Boolean(SATELLITE_PROFILES[farmId]);
+    const fallbackRegionId = isSeededSatelliteFarm
+      ? farmId
+      : isGosaba
+        ? 'farm-gosaba-03'
+        : isHooghly
+          ? 'farm-hooghly-02'
+          : 'farm-bardhaman-01';
+    const satProfile = SATELLITE_PROFILES[fallbackRegionId];
 
     const hasEarthdataToken = Boolean(config.satellite?.earthdataToken || config.satellite?.earthdataUsername);
     const hasImdKey = Boolean(config.imd?.apiKey || config.imd?.bearerToken);
@@ -429,11 +580,22 @@ export async function getSatelliteByFarmId(req, res, next) {
       status: 'success',
       data: {
         ...satProfile,
+        isDemoData: true,
+        isRegionalBaselineFallback: !isSeededSatelliteFarm,
+        fallbackRegionId,
         liveCatalogVerification: {
-          nasaPowerEndpoint: 'https://power.larc.nasa.gov/api/temporal/daily/point (HTTP 200 LIVE)',
-          cmrCollectionsEndpoint: `https://cmr.earthdata.nasa.gov/search/collections.json (HTTP 200 — ${probe.cmrCollection || 'MOD13Q1 v061'})`,
-          appeearsProductEndpoint: `https://appeears.earthdatacloud.nasa.gov/api/product (HTTP 200 — ${probe.appeearsProductsCount || 165} Products Indexed)`,
-          geeDiscoveryEndpoint: `https://earthengine.googleapis.com/$discovery/rest?version=v1 (HTTP 200 — Revision ${probe.geeDiscoveryRevision || '20261111'})`,
+          nasaPowerEndpoint: probe.powerOk
+            ? 'https://power.larc.nasa.gov/api/temporal/daily/point (LIVE)'
+            : 'https://power.larc.nasa.gov/api/temporal/daily/point (UNAVAILABLE)',
+          cmrCollectionsEndpoint: probe.cmrOk
+            ? `https://cmr.earthdata.nasa.gov/search/collections.json (LIVE — ${probe.cmrCollection || 'Verified'})`
+            : 'https://cmr.earthdata.nasa.gov/search/collections.json (UNAVAILABLE)',
+          appeearsProductEndpoint: probe.appeearsOk
+            ? `https://appeears.earthdatacloud.nasa.gov/api/product (LIVE — ${probe.appeearsProductsCount} Products Indexed)`
+            : 'https://appeears.earthdatacloud.nasa.gov/api/product (UNAVAILABLE)',
+          geeDiscoveryEndpoint: probe.geeOk
+            ? `https://earthengine.googleapis.com/$discovery/rest?version=v1 (LIVE${probe.geeDiscoveryRevision ? ` — Revision ${probe.geeDiscoveryRevision}` : ''})`
+            : 'https://earthengine.googleapis.com/$discovery/rest?version=v1 (UNAVAILABLE)',
           imdEndpoints: [
             'https://api.imd.gov.in/api/v1/current_wx',
             'https://api.imd.gov.in/api/v1/districtrainfall',
@@ -449,35 +611,39 @@ export async function getSatelliteByFarmId(req, res, next) {
         providerStatuses: [
           {
             provider: '1. NASA POWER (power.larc.nasa.gov/api/temporal/daily/point)',
-            state: 'HTTP 200 LIVE',
+            state: probe.powerOk ? 'LIVE' : 'UNAVAILABLE',
             authRequired: 'Public Open API (No Key Required)',
             resolution: '0.5° x 0.5° (~50 km)'
           },
           {
             provider: '6. NASA AppEEARS (appeears.earthdatacloud.nasa.gov/api/)',
-            state: hasEarthdataToken
-              ? 'HTTP 200 LIVE + TOKEN CONFIGURED'
-              : `HTTP 200 CATALOG LIVE (${probe.appeearsProductsCount || 165} Products) • Task Submit Needs EARTHDATA_TOKEN`,
+            state: probe.appeearsOk
+              ? hasEarthdataToken
+                ? 'LIVE + TOKEN CONFIGURED'
+                : `CATALOG LIVE (${probe.appeearsProductsCount} Products) • Task Submit Needs EARTHDATA_TOKEN`
+              : 'UNAVAILABLE',
             authRequired: 'Public /product Catalog • Bearer Token for /task',
             resolution: '30m (HLS) / 250m (MODIS) / 9km (SMAP)'
           },
           {
             provider: '7. NASA CMR (cmr.earthdata.nasa.gov/search/collections.json)',
-            state: `HTTP 200 LIVE (${probe.cmrCollection || 'MOD13Q1 v061'})`,
+            state: probe.cmrOk ? `LIVE (${probe.cmrCollection || 'Verified'})` : 'UNAVAILABLE',
             authRequired: 'Public Collection & Granule Search',
             resolution: '250m (MOD13Q1) / 9km (SMAP) / 10km (GPM)'
           },
           {
             provider: '8. Google Earth Engine REST ($discovery/rest?version=v1)',
-            state: hasGeeKey
-              ? 'HTTP 200 LIVE + GCP SERVICE ACCOUNT'
-              : `HTTP 200 DISCOVERY LIVE (rev ${probe.geeDiscoveryRevision || '20261111'}) • Compute Needs GCP Key`,
+            state: probe.geeOk
+              ? hasGeeKey
+                ? 'LIVE + GCP SERVICE ACCOUNT'
+                : `DISCOVERY LIVE${probe.geeDiscoveryRevision ? ` (rev ${probe.geeDiscoveryRevision})` : ''} • Compute Needs GCP Key`
+              : 'UNAVAILABLE',
             authRequired: 'Public Discovery • GCP Service Account for Raster Compute',
             resolution: '10m–30m Optical/SAR'
           },
           {
             provider: '2–5. IMD APIs (current_wx, districtrainfall, staterainfall, aws_data)',
-            state: hasImdKey ? 'CONFIGURED' : 'HTTP 401 ("API key missing" — Awaiting IMD_API_KEY)',
+            state: hasImdKey ? 'CONFIGURED' : 'UNAVAILABLE (Awaiting IMD_API_KEY)',
             authRequired: 'IMD_API_KEY + Static IP Whitelist',
             resolution: 'District / State / AWS Station'
           }
@@ -485,9 +651,11 @@ export async function getSatelliteByFarmId(req, res, next) {
       },
       metadata: {
         satellites: ['NASA POWER', 'NASA AppEEARS', 'NASA CMR', 'Google Earth Engine REST v1', 'IMD Mausam API v1'],
-        dataState: 'LIVE_VERIFIED_HYBRID',
-        isDemoData: !hasEarthdataToken,
-        dataFreshness: 'Live HTTP 200 verified for NASA POWER, AppEEARS, CMR & GEE Discovery',
+        dataState: 'DEMO',
+        isDemoData: true,
+        isRegionalBaselineFallback: !isSeededSatelliteFarm,
+        fallbackRegionId,
+        dataFreshness: 'Static regional satellite profile fixtures (DEMO); upstream catalog probes reported per endpoint.',
         missingDataPolicy: 'Fill values (-999, -3000, -9999.9) are preserved as MISSING quality flags and never coerced to zero.',
         disclaimer: 'NDVI is a canopy greenness indicator, not a specific crop disease diagnosis. SMAP (9km) and GPM (10km) reflect regional conditions.'
       }
@@ -504,6 +672,15 @@ export async function getSoilByFarmId(req, res, next) {
     const isGosaba = String(farm.district || farmId).toLowerCase().includes('24 parganas') || String(farmId).includes('gosaba');
     const isHooghly = String(farm.district || farmId).toLowerCase().includes('hooghly') || String(farmId).includes('hooghly');
 
+    const isSeededSoilFarm = Boolean(runtimeStore.soilTestsByFarm[farmId]);
+    const fallbackRegionId = isSeededSoilFarm
+      ? farmId
+      : isGosaba
+        ? 'farm-gosaba-03'
+        : isHooghly
+          ? 'farm-hooghly-02'
+          : 'farm-bardhaman-01';
+
     const soilGridsByZone = isGosaba
       ? {
           source: 'SoilGrids 2.0 (ISRIC - 250m Gridded Statistical Model)',
@@ -513,6 +690,8 @@ export async function getSoilByFarmId(req, res, next) {
           siltFraction: '36%',
           organicCarbonGKg: 7.0,
           cationExchangeCapacity: '26 cmol(+)/kg',
+          dataState: 'DEMO',
+          isDemoData: true,
           disclaimer: 'SoilGrids reflects regional coastal clay predictions at 250m resolution; it cannot measure dynamic dry-season tidal salinity surges.'
         }
       : isHooghly
@@ -524,6 +703,8 @@ export async function getSoilByFarmId(req, res, next) {
             siltFraction: '38%',
             organicCarbonGKg: 9.5,
             cationExchangeCapacity: '22 cmol(+)/kg',
+            dataState: 'DEMO',
+            isDemoData: true,
             disclaimer: 'Statistical regional estimate at 250m resolution; does not replace plot-level chemical NPK testing.'
           }
         : {
@@ -534,29 +715,84 @@ export async function getSoilByFarmId(req, res, next) {
             siltFraction: '34%',
             organicCarbonGKg: 8.2,
             cationExchangeCapacity: '18 cmol(+)/kg',
+            dataState: 'DEMO',
+            isDemoData: true,
             disclaimer: 'SoilGrids values are machine-learning predictions at 250m resolution, not direct field sample tests.'
           };
 
-    const latestLabTest = runtimeStore.soilTestsByFarm[farmId]
-      || (isGosaba ? runtimeStore.soilTestsByFarm['farm-gosaba-03'] : isHooghly ? runtimeStore.soilTestsByFarm['farm-hooghly-02'] : runtimeStore.soilTestsByFarm['farm-bardhaman-01']);
+    const latestLabTest = runtimeStore.soilTestsByFarm[fallbackRegionId];
 
     return res.status(200).json({
       status: 'success',
       data: {
         farmId,
+        isDemoData: true,
+        isRegionalBaselineFallback: !isSeededSoilFarm,
+        fallbackRegionId,
         soilGridsModel: soilGridsByZone,
-        latestLabTest
+        latestLabTest: latestLabTest ? { ...latestLabTest, isDemoData: true, dataState: 'DEMO' } : null
       },
       metadata: {
         modeledSource: 'ISRIC SoilGrids 2.0 (250m Spatial Resolution)',
         laboratoryStandard: 'Govt. of West Bengal Soil Testing Laboratories / ICAR-CSSRI',
-        dataState: latestLabTest?.dataState || 'DEMO',
-        isDemoData: latestLabTest?.dataState !== 'LIVE',
+        dataState: 'DEMO',
+        isDemoData: true,
+        isRegionalBaselineFallback: !isSeededSoilFarm,
+        fallbackRegionId,
         caveat: 'Satellites do not directly sense chemical N-P-K or soil EC. Direct laboratory soil testing is required every 2–3 years.'
       }
     });
   } catch (err) {
     next(err);
+  }
+}
+
+export async function geocodeLocationProxy(req, res, next) {
+  try {
+    const rawQuery = String(req.query.q || '').trim();
+    if (!rawQuery || rawQuery.length < 2) {
+      return res.status(200).json({ status: 'success', data: [] });
+    }
+
+    const cacheKey = rawQuery.toLowerCase();
+    const cached = liveEndpointCache.nominatimByQuery.get(cacheKey);
+    if (cached && Date.now() - cached.ts < 3600_000) {
+      return res.status(200).json({ status: 'success', data: cached.data, fromCache: true });
+    }
+
+    // Enforce >= 1 req/sec Nominatim usage policy
+    const now = Date.now();
+    const elapsed = now - liveEndpointCache.lastNominatimFetchAt;
+    if (elapsed < 1050) {
+      await new Promise(resolve => setTimeout(resolve, 1050 - elapsed));
+    }
+    liveEndpointCache.lastNominatimFetchAt = Date.now();
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3500);
+    const nominatimUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&polygon_geojson=1&limit=5&countrycodes=in&q=${encodeURIComponent(rawQuery)}`;
+    const response = await fetch(nominatimUrl, {
+      signal: ctrl.signal,
+      headers: {
+        Accept: 'application/json',
+        'User-Agent': 'KrishiMitra02-AgroGIS/1.0 (https://github.com/inovatrix/krishimitra02; contact@krishimitra.org)'
+      }
+    });
+    clearTimeout(timer);
+
+    if (!response.ok) {
+      return res.status(200).json({ status: 'success', data: [] });
+    }
+
+    const data = await response.json();
+    const normalized = Array.isArray(data) ? data : [];
+    liveEndpointCache.nominatimByQuery.set(cacheKey, { ts: Date.now(), data: normalized });
+    return res.status(200).json({ status: 'success', data: normalized, fromCache: false });
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      return res.status(200).json({ status: 'success', data: [] });
+    }
+    return next(err);
   }
 }
 

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { farmService } from '../services/farmService';
-import { translateText, useDomLocalizer } from '../utils/i18n';
+import { DEMO_FARMS } from '../data/mockFarms';
+import { translateText } from '../utils/i18n';
 
 const FarmContext = createContext();
 
@@ -57,10 +58,12 @@ export function normalizeFarmRecord(f) {
   };
 }
 
+const INITIAL_NORMALIZED_FARMS = (DEMO_FARMS || []).map(normalizeFarmRecord).filter(Boolean);
+
 export function FarmProvider({ children }) {
-  const [farms, setFarms] = useState([]);
-  const [activeFarm, setActiveFarm] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [farms, setFarms] = useState(INITIAL_NORMALIZED_FARMS);
+  const [activeFarm, setActiveFarm] = useState(INITIAL_NORMALIZED_FARMS[0] || null);
+  const [isLoading, setIsLoading] = useState(false);
   const [backendConnected, setBackendConnected] = useState(true);
   const [unitPreference, setUnitPreference] = useState('Bigha');
   const [language, setLanguageState] = useState(() => {
@@ -82,7 +85,6 @@ export function FarmProvider({ children }) {
       return resolved;
     });
   };
-  const [experienceMode, setExperienceMode] = useState('farmer'); // 'farmer' | 'institutional'
   const [institutionalRole, setInstitutionalRole] = useState('fpo'); // 'fpo' | 'officer' | 'ngo'
   const [notifications, setNotifications] = useState([
     {
@@ -111,10 +113,13 @@ export function FarmProvider({ children }) {
       setFarms(loaded);
       setBackendConnected(loaded.length > 0);
       if (loaded.length > 0 && !activeFarm) {
-        setActiveFarm(loaded[0]);
+        const defaultDemo = loaded.find((f) => f.id === 'farm-bardhaman-01') || loaded[0];
+        setActiveFarm(defaultDemo);
       } else if (activeFarm) {
-        const refreshedActive = loaded.find((f) => f.id === activeFarm.id) || loaded[0];
-        setActiveFarm(refreshedActive);
+        const refreshedActive = loaded.find((f) => f.id === activeFarm.id);
+        if (refreshedActive) {
+          setActiveFarm(refreshedActive);
+        }
       }
     } catch (err) {
       console.error('Failed to load farms:', err);
@@ -205,7 +210,11 @@ export function FarmProvider({ children }) {
     setLanguage((prev) => (prev === 'en' ? 'bn' : prev === 'bn' ? 'hi' : 'en'));
   };
 
-  useDomLocalizer(language);
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language || 'en';
+    }
+  }, [language]);
 
   const t = (enText, bnText, hiText) => {
     return translateText(enText, language, bnText, hiText);
@@ -233,8 +242,6 @@ export function FarmProvider({ children }) {
         setLanguage,
         toggleLanguage,
         t,
-        experienceMode,
-        setExperienceMode,
         institutionalRole,
         setInstitutionalRole,
         notifications,

@@ -30,8 +30,8 @@ export default function RiskPage() {
     ph: '',
     ec: '',
     nitrogenKgHa: '',
-    phosphorusKgHa: '25',
-    potassiumKgHa: '200',
+    phosphorusKgHa: '',
+    potassiumKgHa: '',
     organicCarbonPct: '0.68'
   });
   const [labSubmitted, setLabSubmitted] = useState(false);
@@ -313,7 +313,7 @@ export default function RiskPage() {
               display: 'grid',
               gridTemplateColumns: 'repeat(2, 1fr)',
               gap: '0.75rem',
-              marginBottom: '1rem'
+              marginBottom: '0.85rem'
             }}
           >
             <div
@@ -343,7 +343,7 @@ export default function RiskPage() {
                   color: ecValue >= 4.0 ? '#C62828' : 'var(--color-primary)'
                 }}
               >
-                {ecValue >= 4.0 ? '⚠ High salt' : '✓ Low salt'}
+                {ecValue >= 4.0 ? '⚠ High salt (Needs tolerant crops)' : '✓ Low salt (Safe for standard crops)'}
               </span>
             </div>
 
@@ -372,6 +372,69 @@ export default function RiskPage() {
                 {phValue < 5.5 ? 'Acidic' : phValue > 7.5 ? 'Alkaline' : 'Neutral'}
               </span>
             </div>
+          </div>
+
+          {/* Available NPK & Organic Carbon */}
+          <div
+            style={{
+              padding: '0.75rem 0.9rem',
+              background: 'var(--color-surface)',
+              borderRadius: 'var(--radius-md)',
+              border: '1px solid var(--color-border)',
+              fontSize: '0.8rem',
+              color: 'var(--color-text)',
+              marginBottom: '0.75rem'
+            }}
+          >
+            <div style={{ marginBottom: '0.35rem' }}>
+              <strong>{t('Available Nutrients (N - P - K):', 'উপলব্ধ পুষ্টি (N - P - K):', 'उपलब्ध पोषक तत्व (N - P - K):')}</strong>{' '}
+              Nitrogen (N): <strong>{labTest.availableNitrogenKgHa ?? '--'}</strong> kg/ha • Phosphorus (P):{' '}
+              <strong>{labTest.availablePhosphorusKgHa ?? '--'}</strong> kg/ha • Potassium (K):{' '}
+              <strong>{labTest.availablePotassiumKgHa ?? '--'}</strong> kg/ha
+            </div>
+            <div style={{ marginBottom: '0.35rem', fontSize: '0.77rem' }}>
+              <strong>{t('Organic Carbon:', 'জৈব কার্বন:', 'जैविक कार्बन:')}</strong>{' '}
+              {labTest.organicCarbonPercent ?? labTest.organicCarbonPct ?? '--'}% •{' '}
+              <strong>{t('Salinity Class:', 'লবণাক্ততা শ্রেণী:', 'लवणता वर्ग:')}</strong>{' '}
+              {labTest.salinityClass || (ecValue >= 4.0 ? 'Moderately Saline' : 'Non-Saline')}
+            </div>
+            {soilData?.soilGridsModel && (
+              <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginBottom: '0.3rem' }}>
+                <strong>SoilGrids 250m Model:</strong> pH(H₂O) {soilData.soilGridsModel.phH2O} • Clay{' '}
+                {soilData.soilGridsModel.clayFraction} • Sand {soilData.soilGridsModel.sandFraction} • Silt{' '}
+                {soilData.soilGridsModel.siltFraction} • CEC {soilData.soilGridsModel.cationExchangeCapacity}
+              </div>
+            )}
+            <div style={{ color: 'var(--color-text-muted)', fontSize: '0.74rem' }}>
+              {t('Source:', 'উৎস:', 'स्रोत:')} {labTest.labName || 'Regional Soil Baseline'} ({labTest.testDate || 'Baseline'})
+            </div>
+          </div>
+
+          {labTest.soilHealthVerdict && (
+            <div
+              style={{
+                padding: '0.65rem 0.8rem',
+                background: 'var(--color-success-bg)',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid rgba(46, 125, 50, 0.3)',
+                fontSize: '0.78rem',
+                color: 'var(--color-text)',
+                marginBottom: '0.65rem'
+              }}
+            >
+              <strong>{t('Soil Verdict:', 'মাটির মূল্যায়ন:', 'मिट्टी का निष्कर्ष:')}</strong> {labTest.soilHealthVerdict}
+            </div>
+          )}
+
+          <div
+            style={{
+              fontSize: '0.74rem',
+              color: '#B07525',
+              fontWeight: 600,
+              lineHeight: 1.45
+            }}
+          >
+            * {t('Note: Satellites cannot directly measure soil pH, salinity (EC), or chemical N-P-K. Use the tool on the right to simulate sample values or save your certified laboratory soil test card.', 'দ্রষ্টব্য: উপগ্রহ সরাসরি মাটির pH, লবণাক্ততা (EC) বা রাসায়নিক N-P-K পরিমাপ করতে পারে না। ডানদিকের টুলটি ব্যবহার করে নমুনা মান পরীক্ষা করুন বা আপনার ল্যাব মাটি পরীক্ষার কার্ড সংরক্ষণ করুন।', 'नोट: उपग्रह सीधे मिट्टी के pH, लवणता (EC) या रासायनिक N-P-K को नहीं माप सकते। नमूना मान जांचने या अपना लैब मृदा स्वास्थ्य कार्ड सहेजने के लिए दाईं ओर दिए गए टूल का उपयोग करें।')}
           </div>
         </div>
 
@@ -419,58 +482,91 @@ export default function RiskPage() {
           </div>
 
           <form onSubmit={handleLabSubmit} style={{ marginTop: '1rem' }}>
-            <div className="form-group">
-              <label className="form-label">{t('Soil pH', 'মাটির pH', 'मिट्टी का pH')}</label>
-              <input
-                type="text"
-                inputMode="decimal"
-                placeholder="e.g., 6.5 (3.0 - 10.5)"
-                className="form-input"
-                value={labForm.ph}
-                onChange={(e) => setLabForm({ ...labForm, ph: e.target.value })}
-              />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.75rem' }}>
+              <div className="form-group">
+                <label className="form-label">{t('Soil pH', 'মাটির pH', 'मिट्टी का pH')}</label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="e.g., 6.5 (3.0 - 10.5)"
+                  className="form-input"
+                  value={labForm.ph}
+                  onChange={(e) => setLabForm({ ...labForm, ph: e.target.value })}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">{t('Soil Salinity EC (dS/m)', 'মাটির লবণাক্ততা EC', 'मिट्टी की लवणता EC (dS/m)')}</label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="e.g., 0.85 (0.0 - 30.0)"
+                  className="form-input"
+                  value={labForm.ec}
+                  onChange={(e) => setLabForm({ ...labForm, ec: e.target.value })}
+                />
+              </div>
             </div>
-            <div className="form-group">
-              <label className="form-label">{t('Soil Salinity EC (dS/m)', 'মাটির লবণাক্ততা EC', 'मिट्टी की लवणता EC (dS/m)')}</label>
-              <input
-                type="text"
-                inputMode="decimal"
-                placeholder="e.g., 0.85 (0.0 - 30.0)"
-                className="form-input"
-                value={labForm.ec}
-                onChange={(e) => setLabForm({ ...labForm, ec: e.target.value })}
-              />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '0.75rem' }}>
+              <div className="form-group">
+                <label className="form-label">{t('Nitrogen N (kg/ha)', 'নাইট্রোজেন N', 'नाइट्रोजन N (kg/ha)')}</label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="e.g., 220 (optional)"
+                  className="form-input"
+                  value={labForm.nitrogenKgHa}
+                  onChange={(e) => setLabForm({ ...labForm, nitrogenKgHa: e.target.value })}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">{t('Phosphorus P (kg/ha)', 'ফসফরাস P', 'फास्फोरस P (kg/ha)')}</label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="e.g., 25 (optional)"
+                  className="form-input"
+                  value={labForm.phosphorusKgHa}
+                  onChange={(e) => setLabForm({ ...labForm, phosphorusKgHa: e.target.value })}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">{t('Potassium K (kg/ha)', 'পটাশিয়াম K', 'पोटेशियम K (kg/ha)')}</label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="e.g., 200 (optional)"
+                  className="form-input"
+                  value={labForm.potassiumKgHa}
+                  onChange={(e) => setLabForm({ ...labForm, potassiumKgHa: e.target.value })}
+                />
+              </div>
             </div>
-            <div className="form-group">
-              <label className="form-label">{t('Nitrogen N (kg/ha)', 'নাইট্রোজেন N', 'नाइट्रोजन N (kg/ha)')}</label>
-              <input
-                type="text"
-                inputMode="numeric"
-                placeholder="e.g., 220 (optional)"
-                className="form-input"
-                value={labForm.nitrogenKgHa}
-                onChange={(e) => setLabForm({ ...labForm, nitrogenKgHa: e.target.value })}
-              />
-            </div>
-            <div className="form-group">
-              <label className="form-label">{t('Lab Name', 'ল্যাবের নাম', 'लैब का नाम')}</label>
-              <input
-                type="text"
-                className="form-input"
-                value={labForm.labName}
-                onChange={(e) => setLabForm({ ...labForm, labName: e.target.value })}
-              />
-            </div>
-            <div className="form-group">
-              <label className="form-label">{t('Test Date', 'পরীক্ষার তারিখ', 'परीक्षण तिथि')}</label>
-              <input
-                type="date"
-                className="form-input"
-                value={labForm.testDate}
-                onChange={(e) => setLabForm({ ...labForm, testDate: e.target.value })}
-              />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.75rem' }}>
+              <div className="form-group">
+                <label className="form-label">{t('Lab Name', 'ল্যাবের নাম', 'लैब का नाम')}</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  value={labForm.labName}
+                  onChange={(e) => setLabForm({ ...labForm, labName: e.target.value })}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">{t('Test Date', 'পরীক্ষার তারিখ', 'परीक्षण तिथि')}</label>
+                <input
+                  type="date"
+                  className="form-input"
+                  value={labForm.testDate}
+                  onChange={(e) => setLabForm({ ...labForm, testDate: e.target.value })}
+                />
+              </div>
             </div>
             {labError && <span className="form-error">{labError}</span>}
+            {labSubmitted && (
+              <div style={{ color: 'var(--color-primary)', fontWeight: 700, fontSize: '0.82rem', marginBottom: '0.4rem' }}>
+                ✓ {t('Soil assessment updated!', 'মাটি পরীক্ষা আপডেট হয়েছে!', 'मिट्टी परीक्षण अपडेट हो गया!')}
+              </div>
+            )}
             <div className="flex items-center gap-2" style={{ marginTop: '0.5rem', flexWrap: 'wrap' }}>
               <button type="submit" className="btn btn-primary">
                 <CheckCircle2 size={15} />
@@ -482,7 +578,14 @@ export default function RiskPage() {
                 type="button"
                 className="btn btn-secondary"
                 onClick={() => {
-                  setLabForm((prev) => ({ ...prev, ph: '', ec: '', nitrogenKgHa: '' }));
+                  setLabForm((prev) => ({
+                    ...prev,
+                    ph: '',
+                    ec: '',
+                    nitrogenKgHa: '',
+                    phosphorusKgHa: '',
+                    potassiumKgHa: ''
+                  }));
                   setSimExplanation(null);
                   setLabError('');
                 }}
